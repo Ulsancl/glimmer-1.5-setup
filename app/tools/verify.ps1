@@ -1,4 +1,4 @@
-param([ValidateSet('source','native','final')][string]$Mode='source')
+﻿param([ValidateSet('source','native','final')][string]$Mode='source')
 $ErrorActionPreference='Stop'
 $base=(Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $tool=Join-Path $env:ProgramData 'Microsoft\Windows Defender\Platform\CurrentVersion\MpCmdRun.exe'
