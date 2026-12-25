@@ -1,0 +1,17 @@
+{
+  "Glimmer.cmd": {
+    "rc": 0,
+    "guard": true,
+    "untouched": true
+  },
+  "Glimmer-Code.cmd": {
+    "rc": 0,
+    "guard": true,
+    "untouched": true
+  },
+  "Glimmer-Precision.cmd": {
+    "rc": 0,
+    "guard": true,
+    "untouched": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "cases": [
+    "precise-g3-7-head-ffn+d2+copy-end",
+    "precise-g3-7-head-ffn+d2+copy-work",
+    "precise-g3-7-head-ffn+d2+copy-q",
+    "precise-plain-work"
+  ],
+  "errors": [],
+  "ended": "2026-12-22 15:23:03"
+}

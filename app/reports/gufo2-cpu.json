@@ -1,0 +1,27 @@
+{
+  "fp32_reduction_bits_equal": 3072,
+  "ffn_channels": 39936,
+  "head_packet_pairs": 3328,
+  "head_workgroups": 12628,
+  "clone_bytes": 756467712,
+  "device_execution": false,
+  "session_combinations_passed": 4,
+  "scripted_rejection_positions": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ]
+}

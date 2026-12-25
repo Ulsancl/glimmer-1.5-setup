@@ -1,0 +1,12 @@
+{
+  "cases": [
+    "long2-g2-15-ffn+head+d2+dhead+w32+depth+copy-auto-end",
+    "long2-g2-15-ffn+head+d2+dhead+w32+depth+copy-auto-work",
+    "long2-g2-8-ffn+head+d2+dhead+w32+copy-endsample",
+    "long2-adaptive-Q4_K_M-15-s",
+    "long2-stock-Q4_K_M-0-s",
+    "long2-stock-Q4_K_M-7-s"
+  ],
+  "errors": [],
+  "ended": "2026-12-22 15:52:59"
+}

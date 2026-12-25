@@ -1,0 +1,180 @@
+{
+  "generation": 38.442,
+  "overall": 37.888,
+  "code": 48.901,
+  "korean": 24.469,
+  "count": 7379,
+  "seconds": 194.758,
+  "benchSeconds": [
+    39.894,
+    39.923,
+    39.915
+  ],
+  "score": [
+    28,
+    28,
+    28
+  ],
+  "baseSeconds": 566.3,
+  "secondsMedian": 39.915,
+  "speedup": 14.187648753601403,
+  "tasks": [
+    {
+      "label": "코드 수정",
+      "before": 133.376,
+      "dflash": 40.233,
+      "after": 9.236,
+      "tps": 60.102,
+      "rates": [
+        60.129,
+        59.98,
+        60.102
+      ],
+      "scores": [
+        9,
+        9,
+        9
+      ],
+      "total": 9
+    },
+    {
+      "label": "장애 인계",
+      "before": 94.756,
+      "dflash": 46.191,
+      "after": 7.434,
+      "tps": 54.42,
+      "rates": [
+        54.42,
+        54.124,
+        54.448
+      ],
+      "scores": [
+        11,
+        11,
+        11
+      ],
+      "total": 11
+    },
+    {
+      "label": "전표 집계와 정정",
+      "before": 338.168,
+      "dflash": 108.71,
+      "after": 23.224,
+      "tps": 55.559,
+      "rates": [
+        55.559,
+        55.669,
+        55.343
+      ],
+      "scores": [
+        8,
+        8,
+        8
+      ],
+      "total": 8
+    }
+  ],
+  "jobRates": [
+    56.329,
+    56.307,
+    56.198
+  ],
+  "jobAllRates": [
+    43.0891863438111,
+    43.0578864313804,
+    43.06651634723788
+  ],
+  "standard": "44/46",
+  "fixedHard": "26/32",
+  "naturalHard": "29/32",
+  "hardStoppedTPS": 60.75,
+  "fixedTPS": 61.351,
+  "oldStandard": 45,
+  "oldHard": 29,
+  "samples": [
+    {
+      "name": "plan",
+      "tokens": 935,
+      "sec": 39.485,
+      "first": 0.263,
+      "visible": 1.428,
+      "tps": 23.789091179192525,
+      "finish": "stop",
+      "inputHash": "ecbfb3b12283f63c700d097c7a23d1c4e2c05fbf7e61987bc2790d756a1589cc",
+      "digest": "e57657d50bf6113f92f8489c79508ee3927eb74da6233d9a6db22a42bed5817e",
+      "check": null
+    },
+    {
+      "name": "code",
+      "tokens": 1346,
+      "sec": 27.127,
+      "first": 0.257,
+      "visible": 3.049,
+      "tps": 49.93509457923944,
+      "finish": "stop",
+      "inputHash": "e6da728b1fe08f8f6d66c6dbfae87811e8e983731f8ab92db61da68d0e676edf",
+      "digest": "d3d6667d3968a61eb3e61f064f5ec8519028b2147dadf051d4a31b373aaa248b",
+      "check": null
+    },
+    {
+      "name": "experiment",
+      "tokens": 1292,
+      "sec": 53.537,
+      "first": 0.292,
+      "visible": 2.482,
+      "tps": 24.227976149447738,
+      "finish": "stop",
+      "inputHash": "a5efeee08e39ded75e07f1304eb1a9fd727e7befb9af4ee71fb5067089f2ecc5",
+      "digest": "6d304f28577d2aa0ec459e5709055f770de61717eca203eb7d3ffc965deb69f2",
+      "check": null
+    },
+    {
+      "name": "logic",
+      "tokens": 683,
+      "sec": 15.688,
+      "first": 0.366,
+      "visible": 6.801,
+      "tps": 44.308120747608406,
+      "finish": "stop",
+      "inputHash": "e4e129824db0811766d0f2294603d8069563ed78a64e00a761a054e072f99edd",
+      "digest": "e682d69567ab87fc9566f24555a38915c2664fdce5df666bf4a64f32d7fed9d6",
+      "check": null
+    },
+    {
+      "name": "transfer",
+      "tokens": 1930,
+      "sec": 39.964,
+      "first": 1.459,
+      "visible": 26.669,
+      "tps": 50.013101229872674,
+      "finish": "stop",
+      "inputHash": "711bb9c892e43d6a871e54ad9db045e25b3dbdc68973fb31475ac030de23d06f",
+      "digest": "db1c080ec65b1aa3ed953f0e087db8fb8dfd51a8202a4cd7547e448c6b4b50f9",
+      "check": null
+    },
+    {
+      "name": "chat",
+      "tokens": 275,
+      "sec": 9.923,
+      "first": 0.386,
+      "visible": 1.82,
+      "tps": 28.577134497358646,
+      "finish": "stop",
+      "inputHash": "6a276baeabf728a4c6f9af96fc61b7d2c5aea1af8eb1679b0a270e044db3e4af",
+      "digest": "9453c04f876604b98edaee6d785333656db37566136c8496f5bf9c6f7adeb256",
+      "check": null
+    },
+    {
+      "name": "structured",
+      "tokens": 918,
+      "sec": 9.034,
+      "first": 0.382,
+      "visible": 1.335,
+      "tps": 105.03986657694269,
+      "finish": "stop",
+      "inputHash": "9f0364be6c863c97c3378a23680ba48b1203098c1faeaf1724ba961ac584799b",
+      "digest": "d1ffd7a63ab5114961b39c5a7e0d89f48c208831163aff82ccda292534a2eaaa",
+      "check": true
+    }
+  ]
+}

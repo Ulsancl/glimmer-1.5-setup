@@ -1,0 +1,751 @@
+{
+  "at": "2026-12-22T16:26:02.2135322+09:00",
+  "version": "1.467.113.0",
+  "results": [
+    {
+      "file": "coding.py",
+      "bytes": 4797,
+      "ok": true
+    },
+    {
+      "file": "edit_preview.py",
+      "bytes": 15179,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-API.cmd",
+      "bytes": 385,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-BF16.cmd",
+      "bytes": 392,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-Code.cmd",
+      "bytes": 514,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-Fast.cmd",
+      "bytes": 392,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-Precision.cmd",
+      "bytes": 397,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-Session.cmd",
+      "bytes": 318,
+      "ok": true
+    },
+    {
+      "file": "Glimmer.cmd",
+      "bytes": 378,
+      "ok": true
+    },
+    {
+      "file": "glimmer.py",
+      "bytes": 19630,
+      "ok": true
+    },
+    {
+      "file": "project_context.py",
+      "bytes": 10786,
+      "ok": true
+    },
+    {
+      "file": "session.py",
+      "bytes": 4617,
+      "ok": true
+    },
+    {
+      "file": "models\\dflash-Muse-Glimmer-1.5-30B-INT4-Q4_K.gguf",
+      "bytes": 1883980192,
+      "ok": true
+    },
+    {
+      "file": "models\\dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf",
+      "bytes": 1883987232,
+      "ok": true
+    },
+    {
+      "file": "models\\Glimmer-OpenUncensored-Q4_H.gguf",
+      "bytes": 16379702464,
+      "ok": true
+    },
+    {
+      "file": "models\\Glimmer-OpenUncensored-Q4_K_M.gguf",
+      "bytes": 16935316288,
+      "ok": true
+    },
+    {
+      "file": "models\\Glimmer-OpenUncensored-Q4_U.gguf",
+      "bytes": 15686273728,
+      "ok": true
+    },
+    {
+      "file": "models\\Glimmer-OpenUncensored-Q5_K_M.gguf",
+      "bytes": 19811400512,
+      "ok": true
+    },
+    {
+      "file": "models\\Glimmer-OpenUncensored-Q6_K.gguf",
+      "bytes": 22867240000,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml-base.dll",
+      "bytes": 729600,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml-cpu.dll",
+      "bytes": 1145344,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml-vulkan.dll",
+      "bytes": 7913984,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml.dll",
+      "bytes": 60416,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama-common.dll",
+      "bytes": 9734656,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama-server-impl.dll",
+      "bytes": 4884480,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama-server.exe",
+      "bytes": 11264,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama.dll",
+      "bytes": 3801600,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\mtmd.dll",
+      "bytes": 4306432,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\amd_comgr.dll",
+      "bytes": 123206608,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\amdhip64_7.dll",
+      "bytes": 16391120,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\gufo.exe",
+      "bytes": 21867520,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\hiprtc-builtins0716.dll",
+      "bytes": 1048016,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\hiprtc0716.dll",
+      "bytes": 1402832,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\icudt78.dll",
+      "bytes": 33110528,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\icuuc78.dll",
+      "bytes": 1819648,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\libsharpyuv.dll",
+      "bytes": 25088,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\libwebp.dll",
+      "bytes": 388608,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\msvcp140_atomic_wait.dll",
+      "bytes": 58736,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\msvcp140.dll",
+      "bytes": 652136,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\opus.dll",
+      "bytes": 447488,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\rocm_kpack.dll",
+      "bytes": 191952,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\vcruntime140_1.dll",
+      "bytes": 50544,
+      "ok": true
+    },
+    {
+      "file": "native\\franz\\vcruntime140.dll",
+      "bytes": 176488,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\amd_comgr.dll",
+      "bytes": 123206608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\amdhip64_7.dll",
+      "bytes": 16391120,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\gufo.exe",
+      "bytes": 28638720,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\hipblas.dll",
+      "bytes": 820176,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\hiprtc-builtins0716.dll",
+      "bytes": 1048016,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\hiprtc0716.dll",
+      "bytes": 1402832,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\icudt78.dll",
+      "bytes": 33110528,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\icuuc78.dll",
+      "bytes": 1819648,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\libhipblaslt.dll",
+      "bytes": 6396880,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\libsharpyuv.dll",
+      "bytes": 25088,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\libwebp.dll",
+      "bytes": 388608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\msvcp140_atomic_wait.dll",
+      "bytes": 58736,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\msvcp140.dll",
+      "bytes": 652136,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\opus.dll",
+      "bytes": 447488,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\origami.dll",
+      "bytes": 384976,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\rocblas.dll",
+      "bytes": 21095888,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\rocm_kpack.dll",
+      "bytes": 191952,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\rocsolver.dll",
+      "bytes": 26488272,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\vcruntime140_1.dll",
+      "bytes": 50544,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\vcruntime140.dll",
+      "bytes": 176488,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\reference.cpp",
+      "bytes": 345,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\reference.dll",
+      "bytes": 114688,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\uniform.dll",
+      "bytes": 124416,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\amd_comgr.dll",
+      "bytes": 123206608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\amdhip64_7.dll",
+      "bytes": 16391120,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\gufo.exe",
+      "bytes": 29138944,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\hipblas.dll",
+      "bytes": 820176,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\hiprtc-builtins0716.dll",
+      "bytes": 1048016,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\hiprtc0716.dll",
+      "bytes": 1402832,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\icudt78.dll",
+      "bytes": 33110528,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\icuuc78.dll",
+      "bytes": 1819648,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\libhipblaslt.dll",
+      "bytes": 6396880,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\libsharpyuv.dll",
+      "bytes": 25088,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\libwebp.dll",
+      "bytes": 388608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\msvcp140_atomic_wait.dll",
+      "bytes": 58736,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\msvcp140.dll",
+      "bytes": 652136,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\opus.dll",
+      "bytes": 447488,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\origami.dll",
+      "bytes": 384976,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\rocblas.dll",
+      "bytes": 21095888,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\rocm_kpack.dll",
+      "bytes": 191952,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\rocsolver.dll",
+      "bytes": 26488272,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\vcruntime140_1.dll",
+      "bytes": 50544,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo2\\runtime\\vcruntime140.dll",
+      "bytes": 176488,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\amd_comgr.dll",
+      "bytes": 123206608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\amdhip64_7.dll",
+      "bytes": 16391120,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\gufo.exe",
+      "bytes": 29148672,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\hipblas.dll",
+      "bytes": 820176,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\hiprtc-builtins0716.dll",
+      "bytes": 1048016,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\hiprtc0716.dll",
+      "bytes": 1402832,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\icudt78.dll",
+      "bytes": 33110528,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\icuuc78.dll",
+      "bytes": 1819648,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\libhipblaslt.dll",
+      "bytes": 6396880,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\libsharpyuv.dll",
+      "bytes": 25088,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\libwebp.dll",
+      "bytes": 388608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\msvcp140_atomic_wait.dll",
+      "bytes": 58736,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\msvcp140.dll",
+      "bytes": 652136,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\opus.dll",
+      "bytes": 447488,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\origami.dll",
+      "bytes": 384976,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\rocblas.dll",
+      "bytes": 21095888,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\rocm_kpack.dll",
+      "bytes": 191952,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\rocsolver.dll",
+      "bytes": 26488272,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\vcruntime140_1.dll",
+      "bytes": 50544,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo3\\runtime\\vcruntime140.dll",
+      "bytes": 176488,
+      "ok": true
+    },
+    {
+      "file": "tools\\adaptive_build.py",
+      "bytes": 4834,
+      "ok": true
+    },
+    {
+      "file": "tools\\adaptive_verify.py",
+      "bytes": 4044,
+      "ok": true
+    },
+    {
+      "file": "tools\\build_env.py",
+      "bytes": 5776,
+      "ok": true
+    },
+    {
+      "file": "tools\\choose_profile.py",
+      "bytes": 2175,
+      "ok": true
+    },
+    {
+      "file": "tools\\deps.py",
+      "bytes": 2854,
+      "ok": true
+    },
+    {
+      "file": "tools\\draft.py",
+      "bytes": 2248,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo_fusion.py",
+      "bytes": 7476,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo_hybrid.py",
+      "bytes": 5450,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo_package.py",
+      "bytes": 12565,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo_port.py",
+      "bytes": 4084,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo_uniform_audit.py",
+      "bytes": 3149,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo_uniform.py",
+      "bytes": 9654,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo2_build.py",
+      "bytes": 3417,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo2_cpu.py",
+      "bytes": 6437,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo2_kernels.py",
+      "bytes": 17780,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo2_trace.py",
+      "bytes": 2135,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo3_build.py",
+      "bytes": 5604,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo3_check.py",
+      "bytes": 3442,
+      "ok": true
+    },
+    {
+      "file": "tools\\gufo3_kernels.py",
+      "bytes": 8077,
+      "ok": true
+    },
+    {
+      "file": "tools\\maintenance.ps1",
+      "bytes": 4751,
+      "ok": true
+    },
+    {
+      "file": "tools\\meta_draft.py",
+      "bytes": 2303,
+      "ok": true
+    },
+    {
+      "file": "tools\\quant.py",
+      "bytes": 5213,
+      "ok": true
+    },
+    {
+      "file": "tools\\report.py",
+      "bytes": 11693,
+      "ok": true
+    },
+    {
+      "file": "tools\\verify.ps1",
+      "bytes": 2005,
+      "ok": true
+    },
+    {
+      "file": "tools\\visual_report.py",
+      "bytes": 6737,
+      "ok": true
+    },
+    {
+      "file": "bench\\continuous.py",
+      "bytes": 3509,
+      "ok": true
+    },
+    {
+      "file": "bench\\editor_case.py",
+      "bytes": 3413,
+      "ok": true
+    },
+    {
+      "file": "bench\\fast.py",
+      "bytes": 1356,
+      "ok": true
+    },
+    {
+      "file": "bench\\finalize_test.py",
+      "bytes": 1043,
+      "ok": true
+    },
+    {
+      "file": "bench\\hip_cases.py",
+      "bytes": 1208,
+      "ok": true
+    },
+    {
+      "file": "bench\\hybrids.py",
+      "bytes": 561,
+      "ok": true
+    },
+    {
+      "file": "bench\\kernels.py",
+      "bytes": 1309,
+      "ok": true
+    },
+    {
+      "file": "bench\\matrix.py",
+      "bytes": 2457,
+      "ok": true
+    },
+    {
+      "file": "bench\\office.py",
+      "bytes": 13147,
+      "ok": true
+    },
+    {
+      "file": "bench\\quiz.mjs",
+      "bytes": 642,
+      "ok": true
+    },
+    {
+      "file": "bench\\real_work.py",
+      "bytes": 4639,
+      "ok": true
+    },
+    {
+      "file": "bench\\release_check.py",
+      "bytes": 988,
+      "ok": true
+    },
+    {
+      "file": "bench\\rescore.py",
+      "bytes": 1308,
+      "ok": true
+    },
+    {
+      "file": "bench\\rounds.py",
+      "bytes": 1756,
+      "ok": true
+    },
+    {
+      "file": "bench\\run.py",
+      "bytes": 8962,
+      "ok": true
+    },
+    {
+      "file": "bench\\sequence.py",
+      "bytes": 1148,
+      "ok": true
+    },
+    {
+      "file": "bench\\sweep.py",
+      "bytes": 1851,
+      "ok": true
+    },
+    {
+      "file": "bench\\uncapped.py",
+      "bytes": 1455,
+      "ok": true
+    }
+  ]
+}

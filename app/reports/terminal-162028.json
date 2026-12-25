@@ -1,0 +1,35 @@
+{
+  "profile": {
+    "quant": "Q4_U",
+    "depth": 15,
+    "engine": "gufo2",
+    "ctx": 32768,
+    "gate": 1.0,
+    "ram": 1024,
+    "alias": "local-glimmer",
+    "kv": "f16",
+    "draft": "meta",
+    "w4a8": true,
+    "accelerators": "ffn+head+d2+dhead+w32+depth+copy"
+  },
+  "ok": true,
+  "rc": 0,
+  "checks": {
+    "False": true,
+    "True": true,
+    "변경 미리보기": true,
+    "저장 완료": true,
+    "복원 완료": true,
+    "2회 · 생성": true,
+    "OpenUncensored": true
+  },
+  "unchanged": true,
+  "measurements": [
+    "42.77 TPS",
+    "32.73 TPS",
+    "40.23 TPS",
+    "28.01 TPS",
+    "41.61 TPS",
+    "30.47 TPS"
+  ]
+}

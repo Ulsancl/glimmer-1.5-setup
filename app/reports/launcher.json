@@ -1,0 +1,43 @@
+{
+  "profile": {
+    "quant": "Q4_U",
+    "depth": 15,
+    "engine": "gufo2",
+    "ctx": 32768,
+    "gate": 1.0,
+    "ram": 1024,
+    "alias": "local-glimmer",
+    "kv": "f16",
+    "draft": "meta",
+    "w4a8": true,
+    "accelerators": "ffn+head+d2+dhead+w32+depth+copy"
+  },
+  "cases": [
+    {
+      "index": 1,
+      "wall": 59.7,
+      "tps": 24.53,
+      "prompt": 188,
+      "cached": 0,
+      "tokens": 1451
+    },
+    {
+      "index": 2,
+      "wall": 32.2,
+      "tps": 46.12,
+      "prompt": 186,
+      "cached": 0,
+      "tokens": 1461
+    },
+    {
+      "index": 3,
+      "wall": 59.5,
+      "tps": 27.77,
+      "prompt": 200,
+      "cached": 0,
+      "tokens": 1635
+    }
+  ],
+  "decode": 30.37270694933161,
+  "wall": 30.033025099075296
+}

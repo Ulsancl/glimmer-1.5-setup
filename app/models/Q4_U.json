@@ -1,0 +1,72 @@
+{
+  "meta": {
+    "general.architecture": "muse-glimmer",
+    "muse-glimmer.block_count": 52,
+    "general.file_type": 14
+  },
+  "tensors": 731,
+  "shape": "16634e2369f8b0b7d1df284a70c23cc43eaf4e2345e0a4047be8de5d91f496c0",
+  "types": {
+    "12": 418,
+    "0": 313
+  },
+  "float32_names": "40149ad812649419238b83a349c410aa568b922344f389a015c9ca6ab7eaf39e",
+  "payloadEnd": 15686273728,
+  "size": 15686273728,
+  "sha256": "76c0ec4895c5205a61afd28c5cd6846d2e4aec7af1985f78360dd381a6b287d0",
+  "origin": "glimmer-bf16.gguf",
+  "origin_mtime": 1797677444957302400,
+  "quant": "Q4_U",
+  "producer": "776ef8271104efb90b8431b3c62bcbb1d182455b03bd4d2bdc73d517f816e56c",
+  "source": "7fba1ab955ccce1c5660003d58e6e34f8b7229bf0e237065bb81003b1accca44",
+  "seconds": 73.015,
+  "valid": true,
+  "uniform_groups": 108802304,
+  "sample": {
+    "matrices": 418,
+    "groups": 20064,
+    "weights": 5136384,
+    "naive": {
+      "relative_l2": 0.12145226669846525,
+      "weighted_relative_l2": 0.10029721757062136
+    },
+    "optimized": {
+      "relative_l2": 0.11271224226787442,
+      "weighted_relative_l2": 0.09466098156426767
+    },
+    "worst": [
+      {
+        "name": "blk.51.attn_v.weight",
+        "relative_l2": 0.2132543048945309,
+        "weighted_relative_l2": 0.12121064909885329
+      },
+      {
+        "name": "blk.43.attn_v.weight",
+        "relative_l2": 0.19966615203956523,
+        "weighted_relative_l2": 0.12182482031284365
+      },
+      {
+        "name": "blk.47.attn_v.weight",
+        "relative_l2": 0.1972144509323924,
+        "weighted_relative_l2": 0.12526211352113165
+      },
+      {
+        "name": "blk.51.attn_k.weight",
+        "relative_l2": 0.17214956107139548,
+        "weighted_relative_l2": 0.12095735714713265
+      },
+      {
+        "name": "blk.50.attn_v.weight",
+        "relative_l2": 0.16546147204175832,
+        "weighted_relative_l2": 0.10296589330193133
+      },
+      {
+        "name": "blk.47.attn_k.weight",
+        "relative_l2": 0.16414625968581587,
+        "weighted_relative_l2": 0.11723224956968666
+      }
+    ]
+  },
+  "method": "Independent uniform Q4_K post-training quantization, 256 values per affine grid",
+  "mtime": 1797914672045806500
+}

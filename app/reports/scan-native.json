@@ -1,0 +1,181 @@
+{
+  "at": "2026-12-22T12:48:13.4625354+09:00",
+  "version": "1.467.113.0",
+  "results": [
+    {
+      "file": "Glimmer-API.cmd",
+      "bytes": 355,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-BF16.cmd",
+      "bytes": 362,
+      "ok": true
+    },
+    {
+      "file": "Glimmer-Code.cmd",
+      "bytes": 484,
+      "ok": true
+    },
+    {
+      "file": "Glimmer.cmd",
+      "bytes": 348,
+      "ok": true
+    },
+    {
+      "file": "glimmer.py",
+      "bytes": 14668,
+      "ok": true
+    },
+    {
+      "file": "project_context.py",
+      "bytes": 10786,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml-base.dll",
+      "bytes": 729600,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml-cpu.dll",
+      "bytes": 1145344,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml-vulkan.dll",
+      "bytes": 7913984,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\ggml.dll",
+      "bytes": 60416,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama-common.dll",
+      "bytes": 9734656,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama-server-impl.dll",
+      "bytes": 4884480,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama-server.exe",
+      "bytes": 11264,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\llama.dll",
+      "bytes": 3801600,
+      "ok": true
+    },
+    {
+      "file": "native\\adaptive\\mtmd.dll",
+      "bytes": 4306432,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\amd_comgr.dll",
+      "bytes": 123206608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\amdhip64_7.dll",
+      "bytes": 16391120,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\gufo.exe",
+      "bytes": 28638720,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\hipblas.dll",
+      "bytes": 820176,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\hiprtc-builtins0716.dll",
+      "bytes": 1048016,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\hiprtc0716.dll",
+      "bytes": 1402832,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\icudt78.dll",
+      "bytes": 33110528,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\icuuc78.dll",
+      "bytes": 1819648,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\libhipblaslt.dll",
+      "bytes": 6396880,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\libsharpyuv.dll",
+      "bytes": 25088,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\libwebp.dll",
+      "bytes": 388608,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\msvcp140_atomic_wait.dll",
+      "bytes": 58736,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\msvcp140.dll",
+      "bytes": 652136,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\opus.dll",
+      "bytes": 447488,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\origami.dll",
+      "bytes": 384976,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\rocblas.dll",
+      "bytes": 21095888,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\rocm_kpack.dll",
+      "bytes": 191952,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\rocsolver.dll",
+      "bytes": 26488272,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\vcruntime140_1.dll",
+      "bytes": 50544,
+      "ok": true
+    },
+    {
+      "file": "native\\gufo\\vcruntime140.dll",
+      "bytes": 176488,
+      "ok": true
+    }
+  ]
+}

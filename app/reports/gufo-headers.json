@@ -1,0 +1,57 @@
+{
+  "glimmer-bf16.gguf": {
+    "vocab_ids_equal": 202048,
+    "types": {
+      "30": 418,
+      "0": 313
+    },
+    "embedding": 30,
+    "output": 30
+  },
+  "Glimmer-OpenUncensored-Q4_K_M.gguf": {
+    "vocab_ids_equal": 202048,
+    "types": {
+      "14": 53,
+      "0": 313,
+      "12": 365
+    },
+    "embedding": 12,
+    "output": 14
+  },
+  "Glimmer-OpenUncensored-Q5_K_M.gguf": {
+    "vocab_ids_equal": 202048,
+    "types": {
+      "14": 53,
+      "0": 313,
+      "13": 365
+    },
+    "embedding": 13,
+    "output": 14
+  },
+  "Glimmer-OpenUncensored-Q6_K.gguf": {
+    "vocab_ids_equal": 202048,
+    "types": {
+      "14": 418,
+      "0": 313
+    },
+    "embedding": 14,
+    "output": 14
+  },
+  "Glimmer-OpenUncensored-Q4_U.gguf": {
+    "vocab_ids_equal": 202048,
+    "types": {
+      "12": 418,
+      "0": 313
+    },
+    "embedding": 12,
+    "output": 12
+  },
+  "dflash-Muse-Glimmer-1.5-30B-Q4_K_M.gguf": {
+    "vocab_ids_equal": 202048,
+    "types": {
+      "30": 13,
+      "12": 36,
+      "0": 32
+    }
+  }
+}

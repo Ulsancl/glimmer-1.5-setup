@@ -1,0 +1,6 @@
+{
+  "both": "both q4=416 q6=2 vectors=313 body=416",
+  "embed": "embed q4=417 q6=1 vectors=313 body=416",
+  "head": "head q4=417 q6=1 vectors=313 body=416",
+  "badmode": "GUFO3_Q6 must be both, embed or head"
+}

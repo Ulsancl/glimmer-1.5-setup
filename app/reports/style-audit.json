@@ -1,0 +1,130 @@
+{
+  "base-plain": {
+    "KR1": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR2": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "EN": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR3": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "mixed": {
+      "initial": false,
+      "wordCheck": true,
+      "match": true
+    },
+    "quote": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    }
+  },
+  "base-dflash": {
+    "KR1": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR2": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "EN": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR3": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "mixed": {
+      "initial": false,
+      "wordCheck": true,
+      "match": true
+    },
+    "quote": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    }
+  },
+  "strict-g2-8-ffn+head+d2+dhead+w32+copy-q": {
+    "KR1": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR2": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "EN": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR3": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "mixed": {
+      "initial": false,
+      "wordCheck": true,
+      "match": true
+    },
+    "quote": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    }
+  },
+  "compete-g3-7-head-ffn+d2+copy-q": {
+    "KR1": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR2": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "EN": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "KR3": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    },
+    "mixed": {
+      "initial": false,
+      "wordCheck": true,
+      "match": true
+    },
+    "quote": {
+      "initial": true,
+      "wordCheck": true,
+      "match": true
+    }
+  }
+}

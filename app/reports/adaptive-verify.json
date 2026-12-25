@@ -1,0 +1,31 @@
+{
+  "policy": "311040 bounded cases passed; ramps, probes, clipping, reset and stale feedback passed",
+  "devices": [
+    "Vulkan0: AMD Radeon(TM) 8060S Graphics (114507 MiB, 108782 MiB free)"
+  ],
+  "args": [
+    "--offline",
+    "--no-ui",
+    "--spec-type",
+    "draft-dflash2",
+    "--spec-draft-n-max",
+    "15",
+    "--spec-draft-p-min",
+    "0",
+    "-np",
+    "1",
+    "--list-devices"
+  ],
+  "files": {
+    "ggml.dll": "90408b1f0d5f289619cf58c1b9e6cfd4867a68d542ed5bdaa1f24bddcd56b1ac",
+    "ggml-base.dll": "ddeee608693ae1fc4307b12edcf3e3d36ce0f372a87105d1e1daf0f9d578a3f3",
+    "llama.dll": "835dc78a7b4319dd2001fe9e6490832286eaeb56c26ed7ddbde83bb8973c24c4",
+    "llama-common.dll": "93ddac202444f91a6cb3413f45f86dfaf2fdb61500ad1504771005e6c1ad0ed6",
+    "llama-server-impl.dll": "5f0213bb2cf0a8309887973e32c309fcb6ce5e2bd60882bf9fb31744175a5984",
+    "mtmd.dll": "e8a4b28649f9022a415fee2354d097c472c48f5490302ef90e43def732391d4b",
+    "llama-server.exe": "9f60d9221a03bd07ae40419530e04f1d3d19e7163018f4c456a88519645adb77",
+    "ggml-vulkan.dll": "2d881c1d4d36500855480ebf5624cd42e094f12da853340b01201a2d9a5a737a",
+    "ggml-cpu.dll": "f54862b1c5c1f00e32a554c8d9bda02f3e4338aceafd103b34c58ebef6eb73ad"
+  },
+  "inference_tested": false
+}

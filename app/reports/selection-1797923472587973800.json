@@ -1,0 +1,57 @@
+{
+  "profile": {
+    "quant": "Q4_U",
+    "depth": 8,
+    "engine": "gufo2",
+    "ctx": 32768,
+    "gate": 0.0,
+    "ram": 1024,
+    "alias": "local-glimmer",
+    "kv": "f16",
+    "draft": "meta",
+    "w4a8": true,
+    "accelerators": "ffn+head+d2+dhead+w32+copy"
+  },
+  "fast": {
+    "quant": "Q4_U",
+    "depth": 8,
+    "engine": "gufo2",
+    "ctx": 32768,
+    "gate": 0.0,
+    "ram": 1024,
+    "alias": "local-glimmer",
+    "kv": "f16",
+    "draft": "meta",
+    "w4a8": true,
+    "accelerators": "ffn+head+d2+dhead+w32+copy"
+  },
+  "precision": {
+    "quant": "bf16",
+    "depth": 15,
+    "engine": "stock",
+    "ctx": 32768,
+    "gate": 0.0,
+    "ram": 1024,
+    "alias": "local-glimmer",
+    "kv": "f16",
+    "draft": "standard"
+  },
+  "api": {
+    "quant": "bf16",
+    "depth": 15,
+    "engine": "stock",
+    "ctx": 32768,
+    "gate": 0.0,
+    "ram": 1024,
+    "alias": "local-glimmer",
+    "kv": "f16",
+    "draft": "standard"
+  },
+  "source": "tune2-g2-8-ffn+head+d2+dhead+w32+copy-end",
+  "backend": "Glimmer 1.5 local OpenUncensored",
+  "updated": "2026-12-22 15:39:34",
+  "weights": {
+    "Q4_U": "76c0ec4895c5205a61afd28c5cd6846d2e4aec7af1985f78360dd381a6b287d0",
+    "meta": "f60ab6dee1087d830cea161e8b9aa0190fe4e1dd857a78caa892aa2664f461d2"
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "device": "gfx1151",
+  "kind": "synthetic post-attention residual + FFN norm, no inference",
+  "width": 6656,
+  "order": "ABBAABBA",
+  "iterations": 200,
+  "values": "median us per pass, four samples per variant",
+  "enabled": "GUFO_MUSE_FUSE_NORM=1",
+  "default": false,
+  "results": {
+    "1": {
+      "baseline_us": 18.79775,
+      "fused_us": 14.35975,
+      "relative_us": -23.61,
+      "two_buffers_bit_exact": true
+    },
+    "4": {
+      "baseline_us": 19.034750000000003,
+      "fused_us": 14.7775,
+      "relative_us": -22.37,
+      "two_buffers_bit_exact": true
+    },
+    "5": {
+      "baseline_us": 18.858249999999998,
+      "fused_us": 14.5975,
+      "relative_us": -22.59,
+      "two_buffers_bit_exact": true
+    },
+    "8": {
+      "baseline_us": 19.102,
+      "fused_us": 14.714749999999999,
+      "relative_us": -22.97,
+      "two_buffers_bit_exact": true
+    },
+    "9": {
+      "baseline_us": 19.41375,
+      "fused_us": 14.7425,
+      "relative_us": -24.06,
+      "two_buffers_bit_exact": true
+    },
+    "16": {
+      "baseline_us": 18.96625,
+      "fused_us": 14.85525,
+      "relative_us": -21.68,
+      "two_buffers_bit_exact": true
+    },
+    "64": {
+      "baseline_us": 29.61025,
+      "fused_us": 26.34725,
+      "relative_us": -11.02,
+      "two_buffers_bit_exact": true
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "cases": [
+    "compete-g3-8-embed-ffn+head+d2+dhead+w32+copy-q",
+    "compete-g3-7-head-ffn+d2+copy-q",
+    "compete-g2-8-ffn+head+d2+dhead+w32+copy-work"
+  ],
+  "errors": [],
+  "ended": "2026-12-22 14:41:43"
+}

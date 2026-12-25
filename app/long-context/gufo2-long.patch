@@ -1,0 +1,440 @@
+--- /dev/null
++++ b/src/muse_glimmer/long_window.hpp
+@@ -0,0 +1,37 @@
++// Long Glimmer 1.5. The global layers are always dense and full length.
++// Only model-declared sliding layers may use this storage plan. All offsets
++// are in *rows*. They are multiples of every physical K tile, hence a row
++// has the same tile/lane layout before and after a shift. RoPE is absolute.
++#pragma once
++#include <cstddef>
++#include <stdexcept>
++namespace muse_glimmer::long_window {
++constexpr std::size_t limit = 1048576;
++constexpr std::size_t span = 65536;
++constexpr std::size_t shift = span / 2;
++constexpr std::size_t horizon = 2048;
++static_assert(shift%64==0 && shift>=horizon+64+16);
++struct Expired final:std::runtime_error{
++  Expired():std::runtime_error("shared prefix precedes the resident sliding history"){}
++};
++constexpr std::size_t local_rows(std::size_t ctx){return ctx<span?ctx:span;}
++struct History {
++  std::size_t base=0;
++  void reset(){ base=0; }
++  void truncate(std::size_t length){
++    if (!length) {reset();return;}
++    if (base && length < base+horizon-1) throw Expired();
++  }
++  template<class Move>
++  void prepare(std::size_t start,std::size_t rows,Move move){
++    if(start<base||start-base>span||!rows||rows>64)
++      throw std::logic_error("invalid sliding cache append");
++    if(start-base+rows<=span)return;
++    // Move only committed rows. No overlap: retained rows <= shift.
++    const auto count=start-base-shift;
++    if(count<horizon+16 || count>shift)throw std::logic_error("sliding move bounds");
++    move(shift,count);
++    base+=shift;
++  }
++};
++}  // namespace muse_glimmer::long_window
+--- a/src/muse_glimmer/runner_options.hpp
++++ b/src/muse_glimmer/runner_options.hpp
+@@ -13,11 +13,11 @@
+ namespace muse_glimmer {
+ 
+ inline constexpr std::size_t kDefaultContext = 8192;
+-inline constexpr std::size_t kMaxContext = 32768;
++inline constexpr std::size_t kMaxContext = 1048576;
+ 
+ // The context the engine is built for. `--muse-ctx` wins, then the host's
+-// context request (`--context`), else 8192. Zero or more than 32768 is an
+-// error: the layer sizes of 0.1.0 are measured only up to that.
++// context request (`--context`), else 8192. Values outside the trained positions cause an
++// error. The specific model may impose a lower maximum.
+ inline std::size_t ResolveContext(std::optional<std::int64_t> muse_ctx,
+                                   std::uint32_t host_context) {
+   std::int64_t value = static_cast<std::int64_t>(kDefaultContext);
+--- a/src/muse_glimmer/gguf/gguf_plan.hpp
++++ b/src/muse_glimmer/gguf/gguf_plan.hpp
+@@ -34,7 +34,7 @@
+     2 * (13 * kGlobalKvRowBytes + 39 * 2 * 128 * sizeof(std::uint16_t));
+ 
+ inline constexpr std::size_t kDefaultContext = 8192;
+-inline constexpr std::size_t kMaxContext = 32768;
++inline constexpr std::size_t kMaxContext = 1048576;
+ 
+ // Fast prefill (PrefillRoute::kFast, docs/MODEL-CONTRACTS.md "Fast
+ // prefill"): appends of at least kFastMinRows rows are cut into chunks of up
+--- a/src/muse_glimmer/gguf/gguf_engine.hpp
++++ b/src/muse_glimmer/gguf/gguf_engine.hpp
+@@ -25,7 +25,7 @@
+ 
+ // The text engine on the device (HIP, gfx1151) for a validated main GGUF
+ // (OpenGgufFiles), with a K/V cache of `context` positions (0 = the default
+-// 8192; at most 32768). The returned engine also implements DraftHost
++// 8192; at most 1048576). The returned engine also implements DraftHost
+ // (AsDraftHost below). Returns null and sets `error` (when non-null) on any
+ // failure; never throws. Defined only in the HIP target
+ // (gguf/hip/gguf_engine_hip.hip); MUSE_GLIMMER_HAVE_GGUF_ENGINE is defined
+--- a/src/muse_glimmer/gguf/hip/gguf_engine_hip.hpp
++++ b/src/muse_glimmer/gguf/hip/gguf_engine_hip.hpp
+@@ -53,7 +53,7 @@
+ struct GgufDeviceTensor;
+ 
+ struct GgufEngineOptions {
+-  // Positions the K/V cache holds: 1..32768, default 8192.
++  // Positions the K/V cache holds: 1..1048576, default 8192.
+   std::size_t context = gguf_plan::kDefaultContext;
+   // FP32 keys and values instead of binary16 (the tiny-model gate K1 runs
+   // both; production uses binary16 as llama.cpp does).
+--- a/src/muse_glimmer/draft/hip/hip_drafter.hpp
++++ b/src/muse_glimmer/draft/hip/hip_drafter.hpp
+@@ -56,7 +56,7 @@
+ 
+ struct HipDrafterOptions {
+   // Context positions the drafter's K/V holds: the target's context
+-  // (1..32768). 0 means 8192.
++  // (1..1048576). 0 means 8192.
+   std::size_t context = 8192;
+   // FP32 keys and values instead of binary16 (the tiny-model test against the
+   // FP32 CPU reference runs both).
+--- a/src/muse_glimmer/session.cpp
++++ b/src/muse_glimmer/session.cpp
+@@ -1,3 +1,5 @@
++#include <cstdio>
++#include "muse_glimmer/long_window.hpp"
+ // Own work (MIT); see session.hpp for the donor of the structure.
+ #include "session.hpp"
+ 
+@@ -49,7 +51,7 @@
+     throw ContextLimitError("Muse-Glimmer prompt of " + std::to_string(count) +
+                             " tokens does not fit the context of " +
+                             std::to_string(engine_.ContextLimit()) +
+-                            " tokens (raise --muse-ctx, at most 32768)");
++                            " tokens (raise --muse-ctx, at most 1048576)");
+   std::vector<std::uint64_t> tags(count, 0);
+   std::size_t previous = 0;
+   bool first = true;
+@@ -73,10 +75,16 @@
+   } else if (common < history_.size()) {
+     // Truncate first: if the engine throws, history and engine still agree
+     // on what remains.
+-    engine_.Truncate(common);
+-    history_.resize(common);
+-    if (observer_)
+-      observer_->OnTruncate(common);
++    try {
++      engine_.Truncate(common);
++      if (observer_) observer_->OnTruncate(common);
++      history_.resize(common);
++    } catch (const long_window::Expired&) {
++      // Deep edits can predate either of the compact caches. Replay the
++      // complete original prompt; never apply stale rows or omit a prefix.
++      Session::Reset();
++      common = 0;
++    }
+   }
+   frontier_ = false;
+ 
+@@ -121,6 +129,11 @@
+     for (std::size_t i = at; i < end; ++i)
+       history_.push_back({prompt.ids[i], tags[i]});
+     stats.appended += end - at;
++    if (count >= 32768 && (end/8192 != at/8192 || end==count)) {
++      std::fprintf(stderr,"[Glimmer-long] positions=%zu total=%zu reused=%zu\n",
++                   end,count,common);
++      std::fflush(stderr);
++    }
+     at = end;
+   }
+   frontier_ = true;
+@@ -133,7 +146,7 @@
+   if (history_.size() >= engine_.ContextLimit())
+     throw ContextLimitError(
+         "Muse-Glimmer context of " + std::to_string(engine_.ContextLimit()) +
+-        " tokens is full (raise --muse-ctx, at most 32768)");
++        " tokens is full (raise --muse-ctx, at most 1048576)");
+   if (cancelled && cancelled())
+     throw CancelledError();
+   const std::int32_t ids[1] = {token};
+@@ -165,7 +178,7 @@
+   if (history_.size() + ids.size() > engine_.ContextLimit())
+     throw ContextLimitError(
+         "Muse-Glimmer context of " + std::to_string(engine_.ContextLimit()) +
+-        " tokens is full (raise --muse-ctx, at most 32768)");
++        " tokens is full (raise --muse-ctx, at most 1048576)");
+   if (cancelled && cancelled())
+     throw CancelledError();
+   frontier_ = false;
+--- a/src/muse_glimmer/gguf/spec_decoder.cpp
++++ b/src/muse_glimmer/gguf/spec_decoder.cpp
+@@ -82,7 +82,7 @@
+       }
+       throw ContextLimitError(
+           "Muse-Glimmer context of " + std::to_string(limit) +
+-          " tokens is full (raise --muse-ctx, at most 32768)");
++          " tokens is full (raise --muse-ctx, at most 1048576)");
+     }
+     std::size_t n = 0;
+     if (drafter_ && config_.draft_max > 0)
+--- a/src/muse_glimmer/gguf/hip/gguf_engine_hip.hip
++++ b/src/muse_glimmer/gguf/hip/gguf_engine_hip.hip
+@@ -1,3 +1,4 @@
++#include "muse_glimmer/long_window.hpp"
+ #include "muse_glimmer/gguf/hip/local_tune.hpp"
+ // The Muse-Glimmer GGUF executor. Own work (MIT). The structure (Impl, the
+ // memory claim before allocation, chunked appends, the tap sink with a
+@@ -71,6 +72,22 @@
+   GgufTextConfig t;
+   GgufLoadReport report;
+   std::size_t context = 0;
++  long_window::History sliding;
++  bool compact = false;
++  void AdvanceLocal(std::size_t start, std::size_t rows) {
++    if (!compact) return;
++    sliding.prepare(start,rows,[&](std::size_t drop,std::size_t keep){
++      for (std::size_t l=0; l<t.layers; ++l) {
++        if (!t.Sliding(l)) continue;
++        const auto stride = CacheRowBytes(l);
++        for (auto* b : {&keys[l], &values[l]}) {
++          auto* addr = static_cast<unsigned char*>(b->data());
++          Check(hipMemcpyAsync(addr,addr+drop*stride,keep*stride,
++                         hipMemcpyDeviceToDevice,stream),"slide target KV rows");
++        }
++      }
++    });
++  }
+   float scale = 0.F;
+   hipStream_t stream = nullptr;
+   std::unique_ptr<GgufDeviceModel> model;
+@@ -134,6 +151,14 @@
+       throw std::invalid_argument("Muse-Glimmer GGUF context must be 1.." +
+                                   std::to_string(plan::kMaxContext));
+     context = options.context;
++    if (context>32768 &&
++        (t.train_context!=long_window::limit || !options.w4a8 ||
++         t.head_dim!=128 || t.heads!=32 || t.kv_heads!=2 || t.layers!=52 ||
++         t.window!=long_window::horizon || options.kv_fp32 || options.q4_kv ||
++         options.emulate_llama_cpu_attention || options.keep_all_rows ||
++         options.prefill!=PrefillRoute::kExact || context%64))
++      throw std::invalid_argument("Long context requires the tested 1.5 W4A8 + FP16 KV text route, with aligned size");
++    compact = context > long_window::span;
+     if (options.emulate_llama_cpu_attention &&
+         (options.kv_fp32 || options.q4_kv))
+       throw std::invalid_argument(
+@@ -156,6 +181,13 @@
+     report.claim =
+         plan::PlanMemory(t, files.weight_bytes, context, options.kv_fp32,
+                          options.keep_all_rows, options.q4_kv);
++    if (compact) {
++      std::size_t local = 0;
++      for(std::size_t l=0;l<t.layers;l++)local+=t.Sliding(l);
++      if (local!=39)throw std::invalid_argument("unexpected attention layout");
++      report.claim.kv_cache-=2ULL * local * (context-long_window::span) * CacheRowBytes(0);
++      Log("Glimmer-long: 13 full KV layers, 39 sliding KV layers with 65536 rows each");
++    }
+     const bool check_uniform = w4a8::IsUniformCandidate(files);
+     if (options.w4a8) {
+       if (options.prefill == PrefillRoute::kFast ||
+@@ -245,7 +277,7 @@
+       keys.resize(t.layers);
+       values.resize(t.layers);
+       for (std::size_t l = 0; l < t.layers; ++l) {
+-        const auto cache_bytes = context * CacheRowBytes(l);
++        const auto cache_bytes = (compact && t.Sliding(l) ? long_window::span : context) * CacheRowBytes(l);
+         keys[l].Resize(cache_bytes);
+         values[l].Resize(cache_bytes);
+       }
+@@ -519,14 +551,16 @@
+                         !options.kv_fp32 && !Packed(l);
+     const bool tiled_keys = paired && !options.emulate_llama_cpu_attention &&
+                             context % gguf_ops::kTargetKeyTile == 0;
++    const std::size_t skip = compact && t.Sliding(l) ? sliding.base : 0;
++    const std::size_t kv_start = c.start - skip;
+     if (paired) {
+       auto timed = profiler.Time(S::kNorms);
+       gguf_ops::PrepareHeads128(
+           F(q), F(k), F(v), m.Get(GgufRole::kAttnQNorm, L).f32(),
+           m.Get(GgufRole::kAttnKNorm, L).f32(), keys[l].data(),
+-          values[l].data(), rows, c.start, eps,
+-          t.UsesRope(l) ? F(cos_table) : nullptr,
+-          t.UsesRope(l) ? F(sin_table) : nullptr, stream, tiled_keys);
++          values[l].data(), rows, kv_start, eps,
++          t.UsesRope(l) ? F(cos_table,skip*64) : nullptr,
++          t.UsesRope(l) ? F(sin_table,skip*64) : nullptr, stream, tiled_keys);
+     } else {
+       {
+         auto timed = profiler.Time(S::kNorms);
+@@ -562,7 +596,7 @@
+         Timed(true, [&] {
+           gguf_ops::TiledAttention128(
+               F(q), keys[l].data(), values[l].data(), F(attention), rows,
+-              c.start, t.Sliding(l) ? t.window : 0, scale, stream);
++              kv_start, t.Sliding(l) ? t.window : 0, scale, stream);
+         });
+       else if (options.emulate_llama_cpu_attention)
+         gguf_ops::AttentionLlamaCpuF16(
+@@ -752,6 +786,7 @@
+       fast->BeginAppend(stream);
+     for (std::size_t ci = 0; ci < chunks.size(); ++ci) {
+       const auto& c = chunks[ci];
++      AdvanceLocal(c.start,c.rows);
+       const bool last_chunk = ci + 1 == chunks.size();
+       fast_chunk = c.fast;
+       {
+@@ -834,6 +869,7 @@
+       throw std::invalid_argument("Muse-Glimmer truncate past the length");
+     if (n == length)
+       return;
++    if (compact) sliding.truncate(n);
+     length = n;
+     append_rows = 0;
+     logits_cached = false;
+@@ -1054,6 +1090,7 @@
+ 
+ void GgufEngine::Reset() {
+   impl_->length = 0;
++  impl_->sliding.reset();
+   impl_->append_rows = 0;
+   impl_->rows_valid = false;
+   impl_->logits_cached = false;
+--- a/src/muse_glimmer/draft/hip/hip_drafter.hip
++++ b/src/muse_glimmer/draft/hip/hip_drafter.hip
+@@ -1,3 +1,4 @@
++#include "muse_glimmer/long_window.hpp"
+ #include "muse_glimmer/gguf/hip/local_tune.hpp"
+ // The device DFlash drafter. Own work (MIT). The original graph follows
+ // llama.cpp b11719 (docs/MODEL-CONTRACTS.md, "DFlash drafter", items cited
+@@ -89,6 +90,21 @@
+   DflashConfig c;
+   HipDrafterReport report;
+   std::size_t context = 0;
++  long_window::History sliding;
++  bool compact = false;
++  void AdvanceLocal(std::size_t start,std::size_t rows) {
++    if (!compact) return;
++    sliding.prepare(start,rows,[&](std::size_t drop,std::size_t keep){
++      const std::size_t stride=KW()*sizeof(std::uint16_t);
++      for(std::size_t l=0;l<c.blocks;l++){
++        for(auto* b:{&keys[l],&values[l]}){
++          auto* addr=static_cast<unsigned char*>(b->data());
++          Check(hipMemcpyAsync(addr,addr+drop*stride,keep*stride,
++                         hipMemcpyDeviceToDevice,stream),"slide DFlash KV rows");
++        }
++      }
++    });
++  }
+   std::size_t capacity = 0;  // cache rows: context + block size
+   float scale = 0.F;
+   hipStream_t stream = nullptr;
+@@ -142,10 +158,20 @@
+     if (c.sliding_window && c.sliding_window < c.block_size)
+       throw std::invalid_argument(
+           "Muse-Glimmer DFlash drafter: window shorter than the block");
+-    capacity = context + c.block_size;
++    compact = context > long_window::span;
++    if (context>32768 && (!c.dflash2||c.sliding_window!=long_window::horizon||
++        c.head_dim!=128||c.kv_heads!=8||c.heads!=32||c.blocks!=5||
++        c.block_size!=16||options.kv_fp32||context%64))
++      throw std::invalid_argument("long DFlash cache needs the 1.5 16-row layout");
++    // Proposals can temporarily follow the committed tail before verification.
++    capacity = long_window::local_rows(context) + c.block_size;
+     scale = 1.0F / std::sqrt(static_cast<float>(c.head_dim));  // [5]
+     report.claim =
+         plan::PlanMemory(c, files.tensor_bytes(), context, options.kv_fp32);
++    if (compact) {
++      report.claim.kv_cache = report.claim.per_position * capacity;
++      Log("Glimmer-long: 5 local DFlash layers, 65536 committed rows plus 16 temporary rows");
++    }
+     const auto& cfg = local_tune::Get();
+     if (c.dflash2 && (cfg.draft_head || cfg.draft==1 || cfg.draft==2))
+       report.claim.activations += w4a8::Workspace::kBytes;
+@@ -168,7 +194,7 @@
+         Zero(values[l]);
+       }
+       std::vector<float> cosines, sines;
+-      gguf_plan::RopeTables(c.rope_base, c.head_dim, capacity, cosines, sines);
++      gguf_plan::RopeTables(c.rope_base, c.head_dim, context+c.block_size, cosines, sines);
+       cos_table.Upload(std::as_bytes(std::span(cosines)));
+       sin_table.Upload(std::as_bytes(std::span(sines)));
+       Reserve();
+@@ -386,7 +412,7 @@
+     draft_ops::RopeNeox(F(k), rows, c.kv_heads, c.head_dim, KW(), start,
+                         F(cos_table), F(sin_table), stream);
+     gguf_ops::WriteKv(F(k), F(v), keys[l].data(), values[l].data(), rows, KW(),
+-                      start, options.kv_fp32, stream, TiledKeys());
++                      start-sliding.base, options.kv_fp32, stream, TiledKeys());
+   }
+ 
+   // [2], [3]: fc, enc.output_norm, then per layer K = wk g (k norm, RoPE at
+@@ -410,6 +436,7 @@
+   void AppendChunks(const float* host, std::size_t rows) {
+     for (std::size_t at = 0; at < rows; at += plan::kChunkRows) {
+       const auto n = std::min(plan::kChunkRows, rows - at);
++      AdvanceLocal(length+at,n);
+       if (host)
+         Check(hipMemcpyAsync(features.data(), host + at * FW(),
+                              n * FW() * sizeof(float), hipMemcpyHostToDevice,
+@@ -432,6 +459,7 @@
+   void Truncate(std::uint32_t n) {
+     if (n > length)
+       throw std::invalid_argument("DFlash Truncate beyond the context length");
++    if(compact)sliding.truncate(n);
+     length = n;
+   }
+ 
+@@ -583,7 +611,9 @@
+           hipMemcpyAsync(fused.data(), input.data(), rows * H() * sizeof(float),
+                          hipMemcpyHostToDevice, stream),
+           "upload Muse-Glimmer DFlash block rows");
+-    const std::size_t last_key = position + n;
++    const std::size_t kv_position = position-sliding.base;
++    const std::size_t last_key = kv_position + n;
++    if (last_key>=capacity)throw std::logic_error("draft cache position");
+     for (std::size_t l = 0; l < c.blocks; ++l) {
+       const auto& b = blocks[l];
+       // [6] h = rms(x) * attn_norm; q, k, v; q/k head norms; NEOX RoPE.
+@@ -603,12 +633,12 @@
+       // [5] context keys in the window plus the whole block.
+       if (TiledKeys())
+         gguf_ops::TiledAttention128(F(q), keys[l].data(), values[l].data(),
+-                                    F(attention), rows, position,
++                                    F(attention), rows, kv_position,
+                                     c.sliding_window, scale, stream, last_key);
+       else
+         draft_ops::BlockAttention(
+             F(q), keys[l].data(), values[l].data(), F(attention), rows,
+-            position, last_key, c.heads, c.kv_heads, c.head_dim,
++            kv_position, last_key, c.heads, c.kv_heads, c.head_dim,
+             c.sliding_window, scale, options.kv_fp32, stream);
+       // x += wo . attention (no post norm, no gate).
+       Project(b.attn_output, F(attention), F(branch), rows);
+--- a/src/muse_glimmer/runner.cpp
++++ b/src/muse_glimmer/runner.cpp
+@@ -1,3 +1,4 @@
++#include "muse_glimmer/long_window.hpp"
+ #include "muse_glimmer/gguf/hip/local_tune.hpp"
+ // Adapted and modified for Muse-Glimmer from the Apache-2.0 Granite extension
+ // by way of mecattaf/hy-memory-gufo-extension 8f420cae (src/hymemory/runner.cpp
+@@ -800,6 +801,11 @@
+                                    : seam_error);
+     RunnerSetup setup;
+     setup.model_id = components.model.model_id;
++    if (context>long_window::span) {
++      // Resource accounting only. 13 dense layers + 39 local stores.
++      const auto local=long_window::span;
++      setup.target_state_bytes_per_token=(1024ULL*(13ULL*context+39ULL*local)+context-1)/context;
++    }
+     setup.state_abi = "muse-glimmer-gguf-f16kv-v1";
+     if (packed && *packed) {
+       setup.state_abi = "muse-glimmer-gguf-globalq4-v1";
+@@ -851,6 +857,8 @@
+       setup.weight_bytes += static_cast<std::size_t>(components.dflash_bytes);
+       setup.drafter_state_bytes_per_token =
+           static_cast<std::size_t>(drafter_state);
++      if(context>long_window::span)
++        setup.drafter_state_bytes_per_token=(drafter_state*(long_window::span+16)+context-1)/context;
+       setup.identity_extra += "\ndraft=" + std::to_string(draft.max_tokens);
+     }
+     return std::make_shared<Runner>(nullptr, std::move(tokenizer),

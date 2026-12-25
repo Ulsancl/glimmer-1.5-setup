@@ -1,0 +1,44 @@
+{
+  "api": "0.3.117",
+  "host": "e9410e0c75839786e7c9e194cc5f345b473b94ec",
+  "extension": "0d2c869a340f5b42c1cb808a8da3defaa659b69a",
+  "architecture": "gfx1151",
+  "runtime": "native\\gufo2\\runtime",
+  "sha256": "3a298fd6a3a81d9a7c526c4b7fb4df24a1c68f732abeef4397ef3826566cc1f5",
+  "baseline_sha256": "3bb12d64c498644aed3e0aabf0b9b1c466e47bc0ec70fc48e08beb2cc7ae2e7d",
+  "patch": "58e0028cc742cb9099d7e57f4d32a89bfe7fe96f248bc0d75ac8827686f307dd",
+  "pins": 23,
+  "changes": [
+    "gufo.exe"
+  ],
+  "baseline_verified": true,
+  "headers_checked": true,
+  "cpu_session_tests": {
+    "fp32_reduction_bits_equal": 3072,
+    "ffn_channels": 39936,
+    "head_packet_pairs": 3328,
+    "head_workgroups": 12628,
+    "clone_bytes": 756467712,
+    "device_execution": false,
+    "session_combinations_passed": 4,
+    "scripted_rejection_positions": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15
+    ]
+  },
+  "gpu_inference_tested": false
+}

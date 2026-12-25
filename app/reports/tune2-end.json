@@ -1,0 +1,11 @@
+{
+  "cases": [
+    "tune2-g2-8-ffn+head+d2+dhead+w32+copy-s",
+    "tune2-g2-4-ffn+head+d2+dhead+w32+copy-s",
+    "tune2-g2-15-ffn+head+d2+dhead+w32+depth+copy-auto-s",
+    "tune2-g2-7-ffn+head+d2+dhead+w32+copy-s",
+    "tune2-g2-8-ffn+head+d2+dhead+w32+copy-end"
+  ],
+  "errors": [],
+  "ended": "2026-12-22 14:29:57"
+}
