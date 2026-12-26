@@ -2,6 +2,12 @@
 
 OpenUncensored **Muse Glimmer 1.5 30B** 기반 커스텀 4비트(`Q4_U` W4A8) 가중치, `DFlash2` 보조 초안 모델(`INT4-Q4_K`), **1,048,576 토큰(104만 문맥)** 전용 `Gufo2-Long` ROCm/HIP 엔진, 대화·코딩 편집 하네스(`glimmer.py`, `session.py`, `coding.py`, `edit_preview.py`) 전체를 다른 Windows 기기에 그대로 복원하기 위한 저장소입니다.
 
+## 기존 성능 기록 살펴보기
+
+[요청별 성능 비교](app/reports/benchmarks.html)를 브라우저에서 열면 생성 속도·첫 토큰 대기·전체 시간·토큰 수를 작업군별로 비교하고, 현재 목록을 TSV로 저장할 수 있습니다. 실무 과제 3개의 원본·가속판·최종판 소요 시간과 정답 검사 결과도 함께 표시합니다. 설치 후에는 설치 폴더의 `reports/benchmarks.html`을 여세요.
+
+2026년 12월 22일에 **32,768토큰** 설정으로 기록한 [합산 자료](app/reports/summary.json)와 [측정 조건](app/reports/Glimmer-실측.md)을 사용합니다. 현재 기본 1,048,576토큰 설정에서의 성능은 측정하지 않습니다. 로컬에서 읽는 정적 자료라 모델이나 서버 없이 동작합니다.
+
 ## 설치 전에 전송량 확인하기
 
 [Plan.html](Plan.html)을 **저장소의 `plan/` 폴더와 함께** 내려받고 브라우저에서 여세요. 서버나 별도 패키지 없이 작동합니다. v1.0.0 기준 새 설치는 릴리스 파일 11개, 약 **16.64 GiB**를 받습니다. Q4_U 본체의 8개 파트는 설치 시 하나로 병합됩니다.
@@ -39,7 +45,7 @@ Glimmer의 단일 초안 모델은 최종 파일과 같은 폴더의 `.downloadi
 
 ```powershell
 node plan/build.cjs --check
-node --test tests/plan.test.cjs
+node --test tests/plan.test.cjs tests/benchmarks.test.cjs
 powershell -NoProfile -File .\tests\measure.ps1
 ```
 

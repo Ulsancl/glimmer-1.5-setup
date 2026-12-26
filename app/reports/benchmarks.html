@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Glimmer 1.5 Turbo · 32K 성능 기록</title>
+  <link rel="icon" type="image/svg+xml" href="bench-star.svg">
+  <link rel="stylesheet" href="bench.css">
+  <script defer src="bench-data.js"></script>
+  <script defer src="bench-core.js"></script>
+  <script defer src="bench-view.js"></script>
+</head>
+<body>
+  <a class="skip" href="#requests">요청 비교로 건너뛰기</a>
+  <header>
+    <div class="shell head">
+      <div class="brand"><img width="32" height="32" alt="" src="bench-star.svg"> Glimmer 1.5 <span>Turbo</span></div>
+      <a id="back" hidden>돌아가기</a>
+      <nav aria-label="내용"><a href="#requests">개별 요청</a><a href="#work">실무 과제</a><a href="#scores">정답 검사</a></nav>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="cover">
+      <div>
+        <div class="eyebrow">2026. 12. 22. &nbsp; / &nbsp; GUFO2 HIP</div>
+        <h1>요청별 성능 비교</h1>
+        <p>Radeon 8060S에서 문맥 <b>32,768토큰</b>으로 측정했습니다. 현재 기본 문맥은 1,048,576토큰입니다.</p>
+      </div>
+      <figure>
+        <figcaption>7건의 생성 속도 <span id="span"></span></figcaption>
+        <svg id="trace" aria-hidden="true" viewBox="0 0 340 106"></svg>
+      </figure>
+    </div>
+    <noscript>비교 화면을 보려면 자바스크립트를 켜세요. 같은 폴더의 Glimmer-실측.md에도 결과가 있습니다.</noscript>
+    <section id="requests" aria-labelledby="rq">
+      <div class="line">
+        <h2 id="rq">개별 요청 <span id="count"></span></h2>
+        <button id="export" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M3 15v6h18v-6"/></svg>TSV 저장
+        </button>
+      </div>
+      <div class="line tools">
+        <div id="groups" class="choices" role="group" aria-label="요청 분류"></div>
+        <div class="menus">
+          <label><span>비교 지표</span><select id="field"></select></label>
+          <label><span>표시 순서</span><select id="order">
+            <option value="original">기록순</option>
+            <option value="desc">큰 값부터</option>
+            <option value="asc">작은 값부터</option>
+          </select></label>
+        </div>
+      </div>
+      <dl class="numbers">
+        <div><dt>생성 속도</dt><dd id="generation"></dd></div>
+        <div><dt>입력·통신 포함</dt><dd id="overall"></dd></div>
+        <div><dt>총 생성량</dt><dd id="tokens"></dd></div>
+        <div><dt>전체 시간 합계</dt><dd id="elapsed"></dd></div>
+      </dl>
+      <div class="key" id="legend"></div>
+      <ul id="results" aria-label="요청별 측정값"></ul>
+      <p class="note">속도는 선택한 요청의 총 생성 토큰을 합산 시간으로 나눕니다. 생성 속도에는 내부 추론이 포함됩니다. 첫 토큰 대기는 화면에 첫 글자가 나타나는 시간과 다를 수 있습니다.</p>
+      <p class="note">출력 상한을 따로 두지 않았습니다. 이벤트 JSON은 레코드 18개의 형식을 검사했습니다. 다른 자유 생성 요청은 속도만 비교합니다.</p>
+    </section>
+    <section id="work" aria-labelledby="ww">
+      <div class="line">
+        <h2 id="ww">실무 과제</h2>
+        <div class="choices" id="tasks" role="group" aria-label="실무 과제 선택"></div>
+      </div>
+      <div class="work-display">
+        <div id="duration"></div>
+        <div class="ratio">
+          <h3 id="job"></h3>
+          <p>원본 대비 <strong id="ratio"></strong></p>
+          <p id="inspect"></p>
+        </div>
+      </div>
+      <details>
+        <summary>세 과제 전체 시간과 반복 결과</summary>
+        <p id="runs"></p>
+        <p id="series"></p>
+      </details>
+      <p class="note">원본과 BF16 가속판은 각 1회, 최종판은 3회의 중앙값입니다. 시간에는 도구 실행과 결과 확인이 포함되고 모델 로딩은 제외됩니다. 가중치, 런타임, 도구 호출 방식이 함께 바뀌었습니다.</p>
+    </section>
+    <section id="scores" aria-labelledby="qq">
+      <h2 id="qq">정답 검사</h2>
+      <table>
+        <caption>같은 문항에 대한 원본 BF16과 최종판의 검사 통과 수</caption>
+        <thead><tr><th scope="col">조건</th><th scope="col">원본</th><th scope="col">최종판</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">일반 · 최대 768토큰</th><td id="originalStandard"></td><td id="standard"></td></tr>
+          <tr><th scope="row">고난도 · 최대 3,072토큰</th><td id="originalHard"></td><td id="hard"></td></tr>
+        </tbody>
+      </table>
+      <p class="note">원본은 12월 19일 답변을 재채점한 기록입니다. 최종판의 잘린 답을 상한 해제 후 답으로 교체한 고난도 결과는 <b id="natural"></b>입니다. 원본의 동일 조건 기록은 없습니다.</p>
+    </section>
+    <footer>
+      <p>Windows · Ryzen AI MAX+ 395 · Radeon 8060S · 요청 1건씩 · low · 온도 0</p>
+      <p>자료 출처는 같은 폴더의 <a href="summary.json" download>summary.json</a>과 Glimmer-실측.md입니다. 표시값은 반올림했습니다.</p>
+    </footer>
+  </main>
+  <div class="sr" role="status" id="status"></div>
+</body>
+</html>
