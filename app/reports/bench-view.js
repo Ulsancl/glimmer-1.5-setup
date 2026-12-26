@@ -84,8 +84,12 @@
       row.append(title, meter(item[field], f.ceiling), amount, info)
       list.append(row)
     }
-    if (announce) put('status', [groups[group], byId('count').textContent, f.title,
-      byId('order').selectedOptions[0].text, '생성 속도 ' + byId('generation').textContent].join(', '))
+    if (announce) {
+      const [first] = view.rows
+      const parts = [groups[group], byId('count').textContent, f.title, byId('order').selectedOptions[0].text]
+      if (first) parts.push('첫 항목 ' + first.label, format(first[field], f.digits) + ' ' + f.unit)
+      put('status', parts.join(', '))
+    }
   }
 
   function showJob(index, announce = true) {
