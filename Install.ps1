@@ -42,6 +42,77 @@ function Invoke-FastDownload([string]$Url, [string]$DestPath, [long]$ExpectedSiz
     }
 }
 
+function Test-ModelRange {
+    param([IO.FileStream]$Stream, [long]$Offset, $Part, [byte[]]$Buffer)
+    $remaining = [long]$Part.size
+    if ($remaining -le 0 -or $Stream.Length - $Offset -lt $remaining) { return $false }
+    $Stream.Position = $Offset
+    $hash = [Security.Cryptography.SHA256]::Create()
+    try {
+        while ($remaining -gt 0) {
+            $count = [int][Math]::Min([long]$Buffer.Length, $remaining)
+            $n = $Stream.Read($Buffer, 0, $count)
+            if ($n -eq 0) { return $false }
+            $null = $hash.TransformBlock($Buffer, 0, $n, $Buffer, 0)
+            $remaining -= $n
+        }
+        $null = $hash.TransformFinalBlock($Buffer, 0, 0)
+        return [BitConverter]::ToString($hash.Hash).Replace('-', '') -eq $Part.sha256
+    } finally {
+        $hash.Dispose()
+    }
+}
+
+function Publish-ModelFile([string]$Source, [string]$Destination) {
+    # Keep the previous file intact if verification or promotion fails.
+    if ([IO.File]::Exists($Destination)) {
+        $backup = "$Destination.backup.$([Guid]::NewGuid().ToString('N'))"
+        [IO.File]::Replace($Source, $Destination, $backup)
+        Write-Step "기존 파일 보관 위치 $backup"
+    } else {
+        [IO.File]::Move($Source, $Destination)
+    }
+}
+
+# OneDrive files may carry the reparse flag without being directory links.
+function Test-InstallLink([string]$Path) {
+    if (-not ([IO.File]::GetAttributes($Path) -band [IO.FileAttributes]::ReparsePoint)) { return $false }
+    return [bool](Get-Item -LiteralPath $Path -Force).LinkType
+}
+
+function Expand-MissingRuntime([string]$ZipPath, [string]$Root) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $base = [IO.Path]::GetFullPath($Root).TrimEnd('\') + '\'
+    $zip = [IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        foreach ($entry in $zip.Entries) {
+            if (-not $entry.Name) { continue }
+            $rel = $entry.FullName.Replace('/', '\') -replace '^\.\\', ''
+            if ($rel -match '(^|\\)\.\.?(\\|$)|:|^\\') { throw "잘못된 압축 파일 경로 $rel" }
+            $target = [IO.Path]::GetFullPath((Join-Path $base $rel))
+            if (-not $target.StartsWith($base, [StringComparison]::OrdinalIgnoreCase)) { throw "잘못된 압축 파일 경로 $rel" }
+            if ([IO.File]::Exists($target)) { continue }
+            $dir = [IO.Path]::GetDirectoryName($target)
+            for ($p = $dir; $p.Length -ge $base.Length - 1; $p = [IO.Path]::GetDirectoryName($p)) {
+                if ([IO.Directory]::Exists($p) -and (Test-InstallLink $p)) {
+                    throw "링크된 설치 경로 $p"
+                }
+                if ($p.TrimEnd('\') -eq $base.TrimEnd('\')) { break }
+            }
+            $null = [IO.Directory]::CreateDirectory($dir)
+            $temp = Join-Path $dir ([IO.Path]::GetRandomFileName())
+            try {
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $temp, $false)
+                [IO.File]::Move($temp, $target)
+            } finally {
+                if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
+            }
+        }
+    } finally {
+        $zip.Dispose()
+    }
+}
+
 function Install-ReleaseItems {
     param(
         [Parameter(Mandatory)][string]$ManifestPath,
@@ -81,13 +152,7 @@ function Install-ReleaseItems {
         }
         Write-Step "압축 해제 중: $($arch.asset) -> $destDir"
         $null = New-Item -ItemType Directory -Path $destDir -Force
-        $tar = Join-Path $env:SystemRoot 'System32\tar.exe'
-        if (Test-Path -LiteralPath $tar) {
-            & $tar -xf $zipPath -C $destDir
-            if ($LASTEXITCODE -ne 0) { Expand-Archive -LiteralPath $zipPath -DestinationPath $destDir -Force }
-        } else {
-            Expand-Archive -LiteralPath $zipPath -DestinationPath $destDir -Force
-        }
+        Expand-MissingRuntime $zipPath $destDir
         if (-not $KeepChunks) {
             Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
         }
@@ -116,21 +181,42 @@ function Install-ReleaseItems {
             $tmpOut = "$finalPath.downloading"
             Write-Step "모델 파일 다운로드 중: $($part.asset) ($([math]::Round($part.size/1MB,1)) MB)"
             Invoke-FastDownload -Url "$baseUrl/$($part.asset)" -DestPath $tmpOut -ExpectedSize ([long]$part.size)
-            if ((Get-Sha256Hex $tmpOut) -ne $part.sha256.ToLowerInvariant()) {
+            if ((Get-Item -LiteralPath $tmpOut).Length -ne [long]$file.size -or $part.sha256 -ne $file.sha256 -or (Get-Sha256Hex $tmpOut) -ne $file.sha256) {
                 throw "SHA-256 검증 실패: $($part.asset)"
             }
-            if (Test-Path -LiteralPath $finalPath) { Remove-Item -LiteralPath $finalPath -Force }
-            Move-Item -LiteralPath $tmpOut -Destination $finalPath -Force
+            Publish-ModelFile $tmpOut $finalPath
         } else {
             Write-Step "대용량 분할 모델 다운로드 및 병합 시작: $($file.dest_rel) (총 $($file.parts.Count)개 파트, $([math]::Round($file.size/1GB,2)) GiB)"
             $mergeTmp = "$finalPath.merging"
-            if (Test-Path -LiteralPath $mergeTmp) { Remove-Item -LiteralPath $mergeTmp -Force }
-            $outStream = [System.IO.File]::Open($mergeTmp, [System.IO.FileMode]::CreateNew, [System.IO.FileAccess]::Write, [System.IO.FileShare]::None)
+            # The verified part hashes in the current manifest are the checkpoint.
+            # Re-check complete ranges on disk, including those after a damaged part.
+            [long]$expected = 0
+            foreach ($part in $file.parts) {
+                if ([long]$part.size -le 0 -or $part.sha256 -notmatch '^[0-9a-f]{64}$' -or
+                    [IO.Path]::GetFileName($part.asset) -ne $part.asset -or $part.asset -in @('', '.', '..')) {
+                    throw "분할 파일 정보가 잘못되었습니다."
+                }
+                $expected += [long]$part.size
+            }
+            if ($expected -le 0 -or $expected -ne [long]$file.size) { throw "파트 크기 합계가 모델 크기와 다릅니다." }
+            if ((Test-Path -LiteralPath $mergeTmp) -and
+                ((Get-Item -LiteralPath $mergeTmp).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+                throw "병합 임시 파일이 연결 파일입니다. 경로를 확인하세요."
+            }
+            $outStream = [IO.File]::Open($mergeTmp, 'OpenOrCreate', 'ReadWrite', 'None')
+            [long]$offset = 0
             $buf = New-Object byte[] (8 * 1024 * 1024)
             try {
                 $idx = 0
                 foreach ($part in $file.parts) {
                     $idx++
+                    $start = $offset
+                    $offset += [long]$part.size
+                    if (Test-ModelRange $outStream $start $part $buf) {
+                        Write-Host "  -> [$idx/$($file.parts.Count)] 검증된 병합 구간 재사용" -ForegroundColor DarkGray
+                        continue
+                    }
+                    $outStream.Position = $start
                     $partPath = Join-Path $TempDownloadDir $part.asset
                     $needPart = $true
                     if (Test-Path -LiteralPath $partPath) {
@@ -142,7 +228,7 @@ function Install-ReleaseItems {
                         Write-Host "  -> [$idx/$($file.parts.Count)] 다운로드: $($part.asset) ($([math]::Round($part.size/1MB,1)) MB)" -ForegroundColor Cyan
                         Invoke-FastDownload -Url "$baseUrl/$($part.asset)" -DestPath $partPath -ExpectedSize ([long]$part.size)
                         $actualHash = Get-Sha256Hex $partPath
-                        if ($actualHash -ne $part.sha256.ToLowerInvariant()) {
+                        if ((Get-Item -LiteralPath $partPath).Length -ne [long]$part.size -or $actualHash -ne $part.sha256.ToLowerInvariant()) {
                             throw "파트 SHA-256 불일치 ($($part.asset)): expected=$($part.sha256), actual=$actualHash"
                         }
                     } else {
@@ -156,10 +242,14 @@ function Install-ReleaseItems {
                     } finally {
                         $inStream.Dispose()
                     }
+                    if ($outStream.Position -ne $offset) { throw "파트 크기가 변경되었습니다." }
+                    $outStream.Flush($true)
                     if (-not $KeepChunks) {
                         Remove-Item -LiteralPath $partPath -Force -ErrorAction SilentlyContinue
                     }
                 }
+                $outStream.SetLength($expected)
+                $outStream.Flush($true)
             } finally {
                 $outStream.Dispose()
             }
@@ -168,10 +258,45 @@ function Install-ReleaseItems {
             if ($mergedHash -ne $file.sha256.ToLowerInvariant()) {
                 throw "병합 파일 SHA-256 불일치 ($($file.dest_rel)): expected=$($file.sha256), actual=$mergedHash"
             }
-            if (Test-Path -LiteralPath $finalPath) { Remove-Item -LiteralPath $finalPath -Force }
-            Move-Item -LiteralPath $mergeTmp -Destination $finalPath -Force
+            Publish-ModelFile $mergeTmp $finalPath
             Write-Host "  [완료] $($file.dest_rel)" -ForegroundColor Green
         }
+    }
+}
+
+# These setup scripts also ship separately. Create missing files only.
+function Copy-InitialTree([string]$Source, [string]$Destination) {
+    if ((Test-InstallLink $Source) -or
+        ([IO.Directory]::Exists($Destination) -and (Test-InstallLink $Destination))) {
+        throw "링크된 설치 폴더를 확인하세요. $Destination"
+    }
+    $null = [IO.Directory]::CreateDirectory($Destination)
+    foreach ($item in (Get-ChildItem -LiteralPath $Source -Force)) {
+        if ($item.Name -in @('__pycache__', '.git') -or $item.Extension -in @('.pyc', '.pyo')) { continue }
+        if (($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $item.LinkType) { throw "링크된 원본 파일 $($item.Name)" }
+        $target = Join-Path $Destination $item.Name
+        if ($item.PSIsContainer) {
+            Copy-InitialTree $item.FullName $target
+        } elseif (-not [IO.File]::Exists($target)) {
+            $temp = Join-Path $Destination ([IO.Path]::GetRandomFileName())
+            try {
+                [IO.File]::Copy($item.FullName, $temp, $false)
+                [IO.File]::Move($temp, $target)
+            } finally {
+                if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
+            }
+        }
+    }
+}
+
+function Write-InitialText([string]$Path, [string]$Text) {
+    if ([IO.File]::Exists($Path)) { return }
+    $temp = Join-Path ([IO.Path]::GetDirectoryName($Path)) ([IO.Path]::GetRandomFileName())
+    try {
+        [IO.File]::WriteAllText($temp, $Text, [Text.UTF8Encoding]::new($false))
+        [IO.File]::Move($temp, $Path)
+    } finally {
+        if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
     }
 }
 
@@ -181,6 +306,7 @@ function Write-TemplatedFile {
         [Parameter(Mandatory)][string]$DestPath,
         [Parameter(Mandatory)][hashtable]$Tokens
     )
+    if ([IO.File]::Exists($DestPath)) { return }
     $raw = [System.IO.File]::ReadAllText($TemplatePath, [System.Text.Encoding]::UTF8)
     foreach ($k in $Tokens.Keys) {
         $raw = $raw.Replace($k, $Tokens[$k])
@@ -189,7 +315,7 @@ function Write-TemplatedFile {
     if ($parent -and -not (Test-Path -LiteralPath $parent)) {
         $null = New-Item -ItemType Directory -Path $parent -Force
     }
-    [System.IO.File]::WriteAllText($DestPath, $raw, [System.Text.UTF8Encoding]::new($false))
+    Write-InitialText $DestPath $raw
 }
 
 function New-DesktopShortcut {
@@ -202,6 +328,7 @@ function New-DesktopShortcut {
     )
     $desktop = [Environment]::GetFolderPath('Desktop')
     $lnkPath = Join-Path $desktop "$Name.lnk"
+    if (Test-Path -LiteralPath $lnkPath) { return }
     $ws = New-Object -ComObject WScript.Shell
     $sc = $ws.CreateShortcut($lnkPath)
     $sc.TargetPath = $TargetPath
@@ -221,7 +348,7 @@ $null = New-Item -ItemType Directory -Path (Join-Path $installDir 'run') -Force
 $null = New-Item -ItemType Directory -Path (Join-Path $installDir 'logs') -Force
 
 Write-Step "하네스 및 실행 스크립트 복사 중..."
-Copy-Item -Path (Join-Path $PSScriptRoot 'app\*') -Destination $installDir -Recurse -Force
+Copy-InitialTree (Join-Path $PSScriptRoot 'app') $installDir
 
 $manifestPath = Join-Path $PSScriptRoot 'release-manifest.json'
 $tempDl = Join-Path $installDir 'run\download-cache'

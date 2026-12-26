@@ -3,6 +3,7 @@ import argparse,contextlib,hashlib,http.client,json,os,pathlib,re,secrets,socket
 from pathlib import Path
 BASE=Path(__file__).resolve().parent
 sys.path.insert(0,str(BASE))
+from runtime_check import profile_issues, rock, runtime_home
 ROOT=BASE.parent
 REF=ROOT/'Glimmer-Qwen4-벤치마크'
 STOCK=REF/'engine'
@@ -48,15 +49,15 @@ def config(quant='bf16',depth=15,engine='stock',ctx=32768,gate=0.,ram=1024,alias
 def command(profile,port):
  cfg=config(**profile)
  d=cfg['depth']
- home=STOCK if cfg['engine']=='stock'else BASE/'native'/cfg['engine']
+ home=runtime_home(BASE,STOCK,cfg)
  device='ROCm0'if cfg['engine']=='hip' else 'Vulkan0'
- if cfg['engine']in ('gufo2','gufo3'):home=home/'runtime'
  # Keep the measured 32K engine untouched. Only the full-length, verified
  # Glimmer 1.5 target and its matching draft use the new memory layout.
  long_gguf=cfg['engine']=='gufo2' and cfg['ctx']>32768
  if long_gguf:
   if cfg['ctx']%64 or cfg['quant']!='Q4_U' or not cfg.get('w4a8') or cfg['kv']!='f16' or (d and cfg['draft']!='meta'):raise ValueError('Unsupported long-context Glimmer configuration')
-  home=BASE/'native'/'gufo2-long'/'runtime'
+ issues=installation_issues(cfg)
+ if issues:raise RuntimeError('Glimmer 실행 준비가 필요합니다. '+' / '.join(issues))
  exe=check(home/('gufo.exe'if cfg['engine'] in ('gufo','gufo2','gufo3','franz')else 'llama-server.exe'))
  weights=check(PROFILES[cfg['quant']])
  if weights==BF and weights.stat().st_size!=55725521600:raise RuntimeError('Unexpected BF16 size')
@@ -95,6 +96,7 @@ def command(profile,port):
  return home,options
 def get_profile(name):
  if name=='bf16':name='precision'
+ if name=='Q4_H':return config('Q4_H',engine='gufo3',draft='meta',w4a8=True)
  if name in ('default','fast','precision','api'):
   f=BASE/'config'/'selected.json'
   if not f.exists():return config()
@@ -102,6 +104,21 @@ def get_profile(name):
   if key not in profiles:raise ValueError('프로필이 준비되지 않았습니다.')
   return config(**profiles[key])
  return config(name)
+def installation_issues(cfg,portable=False):
+ return profile_issues(cfg,BASE,STOCK,PROFILES,{'K':DRAFT_K,'meta':DRAFT_META,'standard':DRAFT},portable=portable)
+def check_profiles():
+ usable=[]
+ for name in ('default','fast','precision','api','Q4_H'):
+  try:
+   cfg=get_profile(name)
+   issues=installation_issues(cfg,portable=True)
+   if not issues:command(cfg,18263)
+  except (ValueError,OSError,RuntimeError,KeyError,TypeError)as e:
+   issues=[str(e)]
+  if not issues:usable.append(name)
+  print(name,' · ',' / '.join(issues) if issues else '파일 점검 통과')
+ print('파일 점검을 통과한 프로필 · '+(', '.join(usable) or '없음'))
+ return usable
 class _PrefillStatus:
  """Read positions only from this child process, never the submitted text."""
  pattern=re.compile(rb'\[Glimmer-long\] positions=(\d+) total=(\d+) reused=(\d+)')
@@ -167,10 +184,12 @@ class Local:
   if tools:body['tools']=tools;body['tool_choice']='auto'
   long_text=self.profile.get('ctx',0)>32768 and self.profile['engine']=='gufo2'
   show_status=False
-  if long_text and show and not tools and sum(len(z.get('content')or'')for z in messages)>12000:
-   n=self.http('/v1/chat/completions/input_tokens',dict(messages=messages,model=MODEL,reasoning_effort=effort),timeout=180)['input_tokens']
-   if n>=self.profile['ctx']:raise ValueError(f"입력 {n:,}토큰이 문맥을 모두 채웁니다. /clear로 첨부를 줄이거나 /new로 새 대화를 시작하세요.")
-   if n>=32768:
+  if long_text and (tools or limit is not None or sum(len(z.get('content')or'')for z in messages)>12000):
+   counted=self.http('/v1/chat/completions/input_tokens',{k:v for k,v in body.items() if k not in ('stream','stream_options')},timeout=180)
+   n=counted.get('input_tokens') if isinstance(counted,dict) else None
+   if type(n)is not int or n<0:raise RuntimeError('엔진의 입력 토큰 계수 응답을 확인하세요.')
+   if n>=self.profile['ctx'] or (limit and n+limit>self.profile['ctx']):raise ValueError(f"입력 {n:,}토큰과 요청한 출력을 담을 공간이 부족합니다. /clear로 첨부를 줄이거나 /new로 새 대화를 시작하세요.")
+   if show and n>=32768:
     show_status=True
     print(f"\r입력 {n:,} / {self.profile['ctx']:,}토큰 · 남은 추론 및 답변 공간 {self.profile['ctx']-n:,}토큰",flush=True)
   status=_PrefillStatus(getattr(self,'log',None)if long_text else None)
@@ -234,7 +253,7 @@ def server(profile,label='session',port=0,key=None):
   for option in filter(None,profile.get('accelerators','').split('+')):
    switch={'ffn':'FFN','head':'HEAD','dhead':'DHEAD','d1':'DRAFT','d2':'DRAFT','w8':'WAVES','w16':'WAVES','w32':'WAVES','depth':'DEPTH','copy':'COPY','trace':'TRACE'}[option]
    env['GUFO2_'+switch]=option[1:] if option[1:].isdigit() else '1'
-  homekit=Path.home()/'Documents/Codex/2026-12-07/new-chat-2/work/round3/gufo-native/therock'
+  homekit=rock(BASE)
   env['ROCM_PATH']=env['HIP_PATH']=str(homekit)
   env['ROCM_KPACK_PATH']=str(homekit/'.kpack')
   env['HIPBLASLT_TENSILE_LIBPATH']=str(homekit/'bin/hipblaslt/library')
@@ -268,8 +287,9 @@ def server(profile,label='session',port=0,key=None):
     process.terminate()
     try:process.wait(timeout=25)
     except subprocess.TimeoutExpired:process.kill();process.wait(timeout=8)
-def main():
+def options():
  parser=argparse.ArgumentParser()
+ parser.add_argument('--check',action='store_true',help='프로필별 설치 파일과 gfx1151 장치 데이터를 검사하고 종료')
  parser.add_argument('--profile',choices=['default','fast','precision',*PROFILES],default='default')
  parser.add_argument('--depth',type=int)
  parser.add_argument('--effort',choices=['low','medium','high','xhigh'],default='low')
@@ -277,7 +297,16 @@ def main():
  parser.add_argument('--serve',action='store_true')
  parser.add_argument('--project',type=Path)
  parser.add_argument('--port',type=int,default=18263)
- args=parser.parse_args();p=get_profile('api' if args.serve and args.profile=='default'else args.profile)
+ args=parser.parse_args()
+ if args.check:
+  if not check_profiles():raise SystemExit(2)
+  raise SystemExit(0)
+ p=get_profile('api' if args.serve and args.profile=='default'else args.profile)
+ if args.depth is not None:p['depth']=args.depth
+ if args.serve and p['engine']in ('gufo','gufo2','gufo3','franz'):raise RuntimeError('API 실행에는 전용 Vulkan 프로필을 사용하세요.')
+ return args,config(**p)
+def main():
+ args,p=options()
  from project_context import Files
  files=Files(args.project) if args.project else None
  if files:
@@ -285,11 +314,9 @@ def main():
   from coding import interactive
   editor=Editor(files)
  selected=[]
- if args.depth is not None:p['depth']=args.depth
  print('Glimmer 1.5 · OpenUncensored ·',p['quant'],'·',p['engine'],'· DFlash2',p['depth'],'·',p['ctx'],'tokens ·',args.effort,'·',args.sampling)
  if p.get('w4a8'):print('W4A8 · Radeon 8060S · 전용 HIP 커널 사용')
  if not args.serve:print('모델을 불러오는 중입니다.',flush=True)
- if args.serve and p['engine']in ('gufo','gufo2','gufo3','franz'):raise RuntimeError('API 실행에는 전용 Vulkan 프로필을 사용하세요.')
  with server(p,port=0 if p['engine']in ('gufo','gufo2','gufo3','franz')else args.port)as s:
   if args.serve:
    print(f'주소  http://127.0.0.1:{s.port}/v1\n모델  {MODEL}\n이번 세션의 키  {s.key}\nCtrl+C로 종료합니다.')
@@ -320,7 +347,7 @@ def main():
     if files:files.seen.clear();editor=Editor(files)
     continue
    if text=='/clear':selected.clear();continue
-   if files and interactive(s,files,editor,text,args.effort):continue
+   if files and interactive(s,files,editor,text,args.effort,selected):continue
    if text.startswith('/read '):
     if not files:print('작업 폴더를 지정해 실행해 주세요.');continue
     try:
