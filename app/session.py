@@ -60,11 +60,16 @@ def restore():
  else:identity(status())
  MARK.unlink();print('M5 기존 프로필이 다시 준비되었습니다.')
 def start():
+ if '--check' in sys.argv[1:] or '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
+  return glimmer.main()
  if (HOME/'run/m5-restore.json').exists():raise RuntimeError('성능 비교 중입니다. 끝나면 다시 실행하세요.')
  if MARK.exists():
   if input('중단된 전환 기록이 있습니다. M5를 복구할까요? [Y/N] ').strip().lower()=='y':restore()
   return
  if not live():return glimmer.main()
+ # A missing runtime or optional model must never cost another session its cache.
+ args,profile=glimmer.options()
+ glimmer.command(profile,args.port)
  state=status();owner=identity(state)
  if input('유휴 M5를 잠시 종료할까요? RAM 캐시와 임시 첨부는 사라집니다. /exit로 종료하면 M5를 복구합니다. [Y/N] ').strip().lower()!='y':return
  info=pins();current=status()

@@ -4,7 +4,9 @@ from pathlib import Path
 base=Path(__file__).resolve().parent.parent
 sys.path.insert(0,str(base))
 from glimmer import sha,save,read,REF,ROOT,STOCK
-sdkbase=Path.home()/'Documents/Codex/2026-12-07/new-chat-2/work/round3'
+sdkbase=Path(os.environ.get('GLIMMER_BUILD_ROOT') or base/'build-sdk')
+if not sdkbase.is_absolute() or not (sdkbase/'gufo-native/therock').is_dir():
+ raise RuntimeError('GLIMMER_BUILD_ROOT에 gufo-native/therock 및 segmented/toolchain이 있는 로컬 빌드 폴더를 지정하세요.')
 sdk=sdkbase/'gufo-native'
 kit=sdk/'therock'
 cw=sdkbase/'segmented/toolchain'

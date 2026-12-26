@@ -19,6 +19,7 @@ from project_context import Files, LIMIT, SECRET
 
 CHANGED = '파일이나 경로가 변경되었습니다. 다시 선택하세요.'
 BAD_JSON = 'changes 배열과 before, after 문자열만 담은 JSON 객체가 필요합니다.'
+MAX_CHANGES = 12
 
 
 def _unsafe(c):
@@ -58,8 +59,10 @@ def _edit(source, proposal):
     if type(proposal) is not dict or proposal.keys() != {'changes'}:
         raise ValueError(BAD_JSON)
     changes = proposal['changes']
-    if type(changes) is not list or not 1 <= len(changes) <= 64:
-        raise ValueError('변경은 한 번에 1~64개까지 가능합니다.')
+    if type(changes) is not list or len(changes) > MAX_CHANGES:
+        raise ValueError(f'변경은 한 번에 0~{MAX_CHANGES}개까지 가능합니다.')
+    if not changes:
+        return source
     spans = []
     for item in changes:
         if (type(item) is not dict or item.keys() != {'before', 'after'} or
@@ -309,6 +312,27 @@ class Editor:
     def cancel(self):
         self._base = None
         self._proposal = None
+        self._references = ()
+        self._reference_stamp = ()
+
+    def _reference_batch(self):
+        batch = self.files.batch(self._references, [])
+        if sum(len(body.encode()) for body, _, _ in batch) > 2 * LIMIT:
+            raise ValueError('참고 파일 합계는 128KB까지입니다. /clear 후 행 또는 함수를 지정하세요.')
+        return batch
+
+    def references(self, names):
+        if self._base is None or self._proposal is not None or len(names) > 8:
+            raise ValueError('편집 대상을 먼저 고르고 읽기 전용 참고 범위를 8개 이하로 지정하세요.')
+        self._references = tuple(names)
+        batch = self._reference_batch()
+        self._reference_stamp = tuple((key, digest) for _, key, digest in batch)
+        return [body for body, key, _ in batch if self.files.root / key[0] != self._base.path]
+
+    def _check_references(self):
+        if self._references and self._reference_stamp != tuple(
+                (key, digest) for _, key, digest in self._reference_batch()):
+            raise ValueError('참고하던 코드가 바뀌었습니다. 다시 검토하세요.')
 
     def begin(self, name):
         self.cancel()
@@ -343,6 +367,10 @@ class Editor:
                 raise ValueError(CHANGED)
             old = self._base.text()
             new = _edit(old, model_text)
+            if new == old:
+                self.cancel()
+                return ''
+            self._check_references()
             data = self._base.encode(new)
             _syntax(self._base.path, new)
             name = self._base.path.relative_to(self.files.root).as_posix()
@@ -356,6 +384,7 @@ class Editor:
         if self._proposal is None:
             raise ValueError('승인할 미리보기가 없습니다.')
         base, data = self._base, self._proposal
+        self._check_references()
         self.cancel()
         try:
             current = _write(self.files, base, data)

@@ -16,7 +16,7 @@ def summary(rows):
                 round_median_ms=round(statistics.median(times),3),
                 ms_per_emitted_token=round((draft+verify)/emitted,3)if emitted else None)
 
-def analyze(file):
+def analyze(file, baseline_ms=None):
     if not file.is_file() or file.is_symlink() or file.resolve().parent!=(BASE/'logs').resolve():
         raise ValueError('Expected a Gufo2 log in the project logs folder')
     rows=[];by_width=collections.defaultdict(list)
@@ -31,9 +31,24 @@ def analyze(file):
             by_width[(int(a),int(b),int(h))].append(row)
     if not rows:raise ValueError('No Gufo2 round counters in '+file.name)
     result=dict(aggregate=summary(rows),widths=[dict(cap=k[0],verified=k[1],copy=bool(k[2]),**summary(v))for k,v in sorted(by_width.items())])
+    if baseline_ms is not None:
+        from tools.glimmer_cpu import DraftPolicy
+        policy=DraftPolicy(baseline_ms)
+        choices=collections.Counter()
+        for _,proposed,accepted,emitted,draft,verify,copied in rows:
+            if copied or not emitted:continue
+            depth=policy.next_depth()
+            choices[depth]+=1
+            if depth:policy.observe(proposed,accepted,emitted,draft,verify)
+        result['cpu_policy_replay']={'baseline_ms':baseline_ms,'suggested_depth_counts':dict(choices)}
     save(BASE/'reports'/('gufo2-trace-'+file.stem+'.json'),result)
     print(file.name,result['aggregate'])
 
 if __name__=='__main__':
-    for name in sys.argv[1:]:
-        analyze(BASE/'logs'/Path(name).name)
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--baseline-ms',type=float,help='같은 조건에서 초안 없이 측정한 토큰당 밀리초')
+    parser.add_argument('logs',nargs='+')
+    args=parser.parse_args()
+    for name in args.logs:
+        analyze(BASE/'logs'/Path(name).name,args.baseline_ms)
