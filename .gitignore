@@ -4,3 +4,4 @@
 *.merging
 logs/
 run/
+/plan-local.json

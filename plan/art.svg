@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 230">
+<defs>
+  <linearGradient id="face" x1="0%" y1="0%" x2="75%" y2="100%">
+    <stop stop-color="#b5ffda"/><stop offset=".48" stop-color="#3fcfb8"/><stop offset="1" stop-color="#0a615f"/>
+  </linearGradient>
+  <linearGradient id="edge" x1="0%" y1="0%" x2="0%" y2="100%">
+    <stop stop-color="#28aca1"/><stop offset="1" stop-color="#133332"/>
+  </linearGradient>
+  <linearGradient id="light" x1="0%" y1="0%" x2="100%" y2="100%">
+    <stop stop-color="#fff"/><stop offset=".43" stop-color="#e4ffba"/><stop offset="1" stop-color="#28aca1"/>
+  </linearGradient>
+  <radialGradient id="aura"><stop stop-color="#6ce8bd" stop-opacity=".46"/><stop offset="1" stop-color="#0a615f" stop-opacity="0"/></radialGradient>
+  <path id="star" fill="#b5ffda" d="M0-7Q.5-.5 7 0Q.5.5 0 7Q-.5.5-7 0Q-.5-.5 0-7"/>
+  <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#6ce8bd"/></pattern>
+  <g id="plume">
+    <path d="M0-12C-28-51-6-104 19-107C0-84 14-47 0-12Z" fill="url(#face)" stroke="#b5ffda" stroke-width=".5"/>
+    <path d="M0-12C-12-62 2-87 19-107Q-29-76 0-12" fill="url(#light)"/>
+    <path d="M0-12Q17-72 19-107Q-2-63 0-12" fill="#0a615f" opacity=".54"/>
+  </g>
+</defs>
+<ellipse cx="276" cy="118" rx="235" ry="200" fill="url(#aura)"/><rect x="72" width="432" height="234" fill="url(#dots)" opacity=".22"/>
+<g transform="translate(280 115)"><circle r="139" fill="none" stroke="#6ce8bd" stroke-opacity=".38" stroke-dasharray="1 7"/><circle r="121" stroke="#6ce8bd" stroke-width=".65" fill="none" stroke-opacity=".35"/><ellipse rx="196" ry="63" fill="none" transform="rotate(33)" stroke="#6ce8bd" stroke-width=".65" stroke-opacity=".55"/><ellipse rx="196" ry="63" fill="none" transform="rotate(-33)" stroke="#6ce8bd" stroke-width=".65" stroke-opacity=".55"/><use href="#plume" transform="rotate(0) scale(0.98)"/><use href="#plume" transform="rotate(15) scale(0.8)"/><use href="#plume" transform="rotate(30) scale(0.79)"/><use href="#plume" transform="rotate(45) scale(0.98)"/><use href="#plume" transform="rotate(60) scale(0.8)"/><use href="#plume" transform="rotate(75) scale(0.79)"/><use href="#plume" transform="rotate(90) scale(0.98)"/><use href="#plume" transform="rotate(105) scale(0.8)"/><use href="#plume" transform="rotate(120) scale(0.79)"/><use href="#plume" transform="rotate(135) scale(0.98)"/><use href="#plume" transform="rotate(150) scale(0.8)"/><use href="#plume" transform="rotate(165) scale(0.79)"/><use href="#plume" transform="rotate(180) scale(0.98)"/><use href="#plume" transform="rotate(195) scale(0.8)"/><use href="#plume" transform="rotate(210) scale(0.79)"/><use href="#plume" transform="rotate(225) scale(0.98)"/><use href="#plume" transform="rotate(240) scale(0.8)"/><use href="#plume" transform="rotate(255) scale(0.79)"/><use href="#plume" transform="rotate(270) scale(0.98)"/><use href="#plume" transform="rotate(285) scale(0.8)"/><use href="#plume" transform="rotate(300) scale(0.79)"/><use href="#plume" transform="rotate(315) scale(0.98)"/><use href="#plume" transform="rotate(330) scale(0.8)"/><use href="#plume" transform="rotate(345) scale(0.79)"/><use href="#plume" transform="rotate(10) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(40) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(70) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(100) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(130) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(160) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(190) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(220) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(250) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(280) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(310) scale(-.52 .55)" opacity=".88"/><use href="#plume" transform="rotate(340) scale(-.52 .55)" opacity=".88"/><circle r="17" fill="#0b514c"/><path fill="#e4ffba" d="M0-34Q2-3 27 0Q2 3 0 34Q-2 3-27 0Q-2-3 0-34Z"/><circle r="5" fill="white"/></g>
+<use href="#star" transform="translate(75 141) scale(0.48)" opacity=".87"/><use href="#star" transform="translate(130 37) scale(0.8)" opacity=".87"/><use href="#star" transform="translate(161 189) scale(0.6)" opacity=".87"/><use href="#star" transform="translate(421 53) scale(0.5)" opacity=".87"/><use href="#star" transform="translate(460 148) scale(0.8)" opacity=".87"/><use href="#star" transform="translate(397 203) scale(0.47)" opacity=".87"/><use href="#star" transform="translate(105 98) scale(0.42)" opacity=".87"/><use href="#star" transform="translate(362 23) scale(0.33)" opacity=".87"/><use href="#star" transform="translate(214 14) scale(0.38)" opacity=".87"/>
+</svg>

@@ -1,6 +1,8 @@
 ﻿[CmdletBinding()]
 param(
     [string]$ModelsRoot = (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "ChatGPT\로컬 모델"),
+    [switch]$PlanOnly,
+    [switch]$PlanJson,
     [switch]$SkipShortcuts,
     [switch]$KeepChunks
 )
@@ -214,6 +216,18 @@ function New-DesktopShortcut {
 
 $installDir = Join-Path $ModelsRoot 'Glimmer-1.5-Turbo'
 $benchEngineDir = Join-Path $ModelsRoot 'Glimmer-Qwen4-벤치마크'
+$manifestPath = Join-Path $PSScriptRoot 'release-manifest.json'
+$tempDl = Join-Path $installDir 'run\download-cache'
+$targetRoots = @{
+    'glimmer' = $installDir
+    'models_root' = $ModelsRoot
+}
+if ($PlanOnly -or $PlanJson) {
+    & (Join-Path $PSScriptRoot 'plan\Measure-Download.ps1') -ManifestPath $manifestPath `
+        -TargetRoots $targetRoots -TempDownloadDir $tempDl -AsJson:$PlanJson
+    return
+}
+
 Write-Step "Glimmer 1.5 Turbo 설치 시작 -> $installDir"
 
 $null = New-Item -ItemType Directory -Path $installDir -Force
@@ -223,12 +237,7 @@ $null = New-Item -ItemType Directory -Path (Join-Path $installDir 'logs') -Force
 Write-Step "하네스 및 실행 스크립트 복사 중..."
 Copy-Item -Path (Join-Path $PSScriptRoot 'app\*') -Destination $installDir -Recurse -Force
 
-$manifestPath = Join-Path $PSScriptRoot 'release-manifest.json'
-$tempDl = Join-Path $installDir 'run\download-cache'
-Install-ReleaseItems -ManifestPath $manifestPath -TargetRoots @{
-    'glimmer' = $installDir
-    'models_root' = $ModelsRoot
-} -TempDownloadDir $tempDl -KeepChunks:$KeepChunks
+Install-ReleaseItems -ManifestPath $manifestPath -TargetRoots $targetRoots -TempDownloadDir $tempDl -KeepChunks:$KeepChunks
 
 if (-not $KeepChunks -and (Test-Path -LiteralPath $tempDl)) {
     Remove-Item -LiteralPath $tempDl -Recurse -Force -ErrorAction SilentlyContinue
