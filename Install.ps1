@@ -367,7 +367,7 @@ $q4uWeights = Join-Path $installDir 'models\Glimmer-OpenUncensored-Q4_U.gguf'
 $q4uMeta = Join-Path $installDir 'models\Q4_U.json'
 if ((Test-Path -LiteralPath $pyExe) -and (Test-Path -LiteralPath $q4uWeights) -and (Test-Path -LiteralPath $q4uMeta)) {
     Write-Step "Glimmer Q4_U 가중치 메타데이터 타임스탬프 동기화 및 검증 중..."
-    & $pyExe -c "import os, json, hashlib, pathlib; p=pathlib.Path(r'$q4uWeights'); m=json.loads(pathlib.Path(r'$q4uMeta').read_text(encoding='utf-8-sig')); assert p.stat().st_size==m['size']; os.utime(p, ns=(m['mtime'], m['mtime'])); print('Verified Q4_U mtime_ns:', p.stat().st_mtime_ns)"
+    & $pyExe -I -B -c "import os, json, pathlib, sys; p, meta = map(pathlib.Path, sys.argv[1:]); m=json.loads(meta.read_text(encoding='utf-8-sig')); assert p.stat().st_size==m['size']; os.utime(p, ns=(m['mtime'], m['mtime'])); assert p.stat().st_mtime_ns==m['mtime']; print('Verified Q4_U mtime_ns:', p.stat().st_mtime_ns)" $q4uWeights $q4uMeta
     if ($LASTEXITCODE -ne 0) { throw "Q4_U 메타데이터 동기화 실패" }
 }
 
