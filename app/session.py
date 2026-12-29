@@ -1,6 +1,6 @@
 """Opt-in local Glimmer session. Only a verified idle M5 instance can be paused.
 The normal dedicated Glimmer launchers never stop or replace other services."""
-import sys,os,ctypes,subprocess,time,json,hashlib,http.client,socket
+import sys,os,ctypes,subprocess,time,json,hashlib,http.client,socket,secrets
 from pathlib import Path
 from ctypes import wintypes as w
 HOME=Path(__file__).resolve().parent
@@ -62,10 +62,25 @@ def restore():
 def start():
  if '--check' in sys.argv[1:] or '--help' in sys.argv[1:] or '-h' in sys.argv[1:]:
   return glimmer.main()
- if (HOME/'run/m5-restore.json').exists():raise RuntimeError('성능 비교 중입니다. 끝나면 다시 실행하세요.')
+ benchmark=HOME/'run/m5-restore.json'
+ if benchmark.exists():raise RuntimeError('성능 비교 중입니다. 끝나면 다시 실행하세요.')
  if MARK.exists():
-  if input('중단된 전환 기록이 있습니다. M5를 복구할까요? [Y/N] ').strip().lower()=='y':restore()
-  return
+  previous=MARK.stat()
+  choice=input('중단된 전환 · Y: M5 복구 / N: 기록을 별도 보관하고 Glimmer 시작 / Enter: 취소 > ').strip().lower()
+  if choice=='y':return restore()
+  if choice!='n':return
+  # Declining recovery never launches or stops M5. Leave a live session alone.
+  if live():raise RuntimeError('M5가 실행 중이어서 전환 기록을 유지합니다.')
+  glimmer.exclusive()
+  current=MARK.stat()
+  if (not os.path.samestat(previous,current) or previous.st_mtime_ns!=current.st_mtime_ns
+      or previous.st_size!=current.st_size or MARK.is_symlink()):
+   raise RuntimeError('전환 기록이 변경되었습니다. 다시 확인하세요.')
+  archive=MARK.with_name('user-session-'+secrets.token_hex(8)+'.bak')
+  MARK.rename(archive)
+  print('기존 전환 기록 보관 위치',archive)
+  if live() or MARK.exists() or benchmark.exists():raise RuntimeError('다른 세션이 시작되었습니다.')
+  return glimmer.main()
  if not live():return glimmer.main()
  # A missing runtime or optional model must never cost another session its cache.
  args,profile=glimmer.options()
